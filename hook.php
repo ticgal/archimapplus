@@ -129,6 +129,9 @@ function plugin_archimapplus_uninstall() {
 					"glpi_plugin_archimap_profiles",
 					"glpi_plugin_archimap_states",
 					"glpi_plugin_archimap_types",
+					"glpi_plugin_archimap_graphlevels",
+					"glpi_plugin_archimap_graphstates",
+					"glpi_plugin_archimap_graphtypes",
 					"glpi_plugin_archimap_configs");
 
    foreach($tables as $table)
@@ -154,6 +157,8 @@ function plugin_archimapplus_uninstall() {
    foreach (PluginArchimapProfile::getAllRights() as $right) {
       $profileRight->deleteByCriteria(array('name' => $right['field']));
    }
+   // right not listed in getAllRights() (managed by the profile tab checkbox)
+   $profileRight->deleteByCriteria(array('name' => 'plugin_archimap_open_ticket'));
    PluginArchimapMenu::removeRightsFromSession();
    PluginArchimapProfile::removeRightsFromSession();
    

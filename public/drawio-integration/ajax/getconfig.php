@@ -44,7 +44,7 @@ foreach($tables as $key => $tablecolumn) {
 		$where = "";
 	if (isset($tablecolumn->type) && isset($tablecolumn->key)) $where .= " AND ";
 	if (isset($tablecolumn->key)) $where .= "`key` = '".strtok($tablecolumn->key, " (\t")."'";
-		$query = "SELECT `".implode("`, `", $columns)."` FROM glpi_plugin_archimap_configs".($where?" WHERE ".$where:"")." ORDER BY `".implode("`, `", $columns)."`";
+		$query = "SELECT `".implode("`, `", $columns)."` FROM glpi_plugin_archimap_configs".($where?" WHERE ".$where:"")." ORDER BY `".$columns[0]."`"; // first column only: sorting on the long "value" column logs a MySQL max_sort_length warning
 //Toolbox::logInFile("debug", "getconfig.php:".$query."\n");
 //var_dump($query);
 		if ($result=$DB->doQuery($query)) {
