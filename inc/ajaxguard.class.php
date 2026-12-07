@@ -164,7 +164,11 @@ class PluginArchimapAjaxguard {
    }
 
    /** A table alias can never look like a GLPI table (core treats some names specially, e.g. glpi_entities). */
-   static function alias($name) {
+   static function alias($name, $table = '') {
+      if ($table === 'glpi_entities') {
+         // core filters an aliased glpi_entities by entities_id (the parent), not by id: no alias allowed
+         self::deny('Invalid table alias');
+      }
       if (preg_match('/^glpi_/i', $name) || in_array(strtoupper($name), self::RESERVED_WORDS, true)) {
          self::deny('Invalid table alias');
       }
@@ -210,6 +214,13 @@ class PluginArchimapAjaxguard {
          } else {
             // the right that sees every record: READ, or READALL for the types that have a per-user READMY (tickets, projects...)
             $level = defined($itemtype . '::READALL') ? constant($itemtype . '::READALL') : READ;
+            // tickets, changes, problems, projects and their children: READ is READMY (own records only)
+            $parents = ['ticket' => Ticket::class, 'change' => Change::class, 'problem' => Problem::class,
+                        'project' => Project::class, 'projecttask' => Project::class];
+            if (isset($parents[$right])) {
+               $right = $parents[$right]::$rightname;
+               $level = $parents[$right]::READALL;
+            }
             if (!Session::haveRight($right, $level)) {
                return false;
             }
@@ -463,7 +474,7 @@ class PluginArchimapAjaxguard {
                if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                   self::deny('Invalid table alias');
                }
-               $alias = self::alias($tokens[$i][1]);
+               $alias = self::alias($tokens[$i][1], $real);
                $sql .= ' ' . $DB->quoteName($alias);
                $i++;
             }
@@ -506,7 +517,7 @@ class PluginArchimapAjaxguard {
             if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                self::deny('Invalid table alias');
             }
-            $alias = self::alias($tokens[$i][1]);
+            $alias = self::alias($tokens[$i][1], $real);
             $join .= ' ' . $DB->quoteName($alias);
             $i++;
          }
