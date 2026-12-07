@@ -23,45 +23,46 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$forbidden_tables = ['glpi_users', 'glpi_authldaps', 'glpi_authmails', 'glpi_certificates'];
-$DB = new DB;
-$tables = file_get_contents('php://input');
-$tables = (is_string($tables) && trim($tables) !== '') ? json_decode($tables) : [];
-if (!is_array($tables) && !is_object($tables)) {
-   $tables = [];
+
+global $DB;
+
+PluginArchimapAjaxguard::checkRead();
+
+$allowed_columns = ['id', 'type', 'key', 'value', 'date_mod'];
+$can_config      = Session::haveRight('plugin_archimap_configuration', UPDATE);
+$tables          = PluginArchimapAjaxguard::jsonBody();
+$datas           = [];
+foreach ($tables as $key => $tablecolumn) {
+   if (!is_array($tablecolumn) || !isset($tablecolumn['column'])) {
+      continue;
+   }
+   $columns = array_values(array_filter(array_map('trim', explode(",", (string) $tablecolumn['column']))));
+   if (!$columns || array_diff($columns, $allowed_columns)) {
+      PluginArchimapAjaxguard::deny('Invalid column');
+   }
+   $where = [];
+   if (isset($tablecolumn['type'])) {
+      $where['type'] = strtok((string) $tablecolumn['type'], " (\t"); // take only first word
+   }
+   if (isset($tablecolumn['key'])) {
+      $where['key'] = strtok((string) $tablecolumn['key'], " (\t");
+   }
+   if (!$can_config) {
+      // the application token is only visible to those who can configure the plugin
+      $where[] = ['NOT' => ['type' => 'APP_TOKEN']];
+   }
+   $criteria = ['SELECT' => $columns, 'FROM' => 'glpi_plugin_archimap_configs', 'ORDER' => [$columns[0]]];
+   if ($where) {
+      $criteria['WHERE'] = $where;
+   }
+   $found = false;
+   foreach ($DB->request($criteria) as $data) {
+      $datas[$key][$data[$columns[0]]] = $data;
+      $found = true;
+   }
+   if (!$found) {
+      $datas[$key]["error"]["msg"] = "No data found";
+   }
 }
-$datas = [];
-foreach($tables as $key => $tablecolumn) {
-	if (!isset($tablecolumn->column)) {
-		continue;
-	}
-	$table = "glpi_plugin_archimap_configs";
-	$columns = explode(",", str_replace(' ', '', $tablecolumn->column)); // suppress spaces and split on comma
-	if (isset($tablecolumn->type))
-		$where = "`type` = '".strtok($tablecolumn->type, " (\t")."'"; // take only first word
-	else
-		$where = "";
-	if (isset($tablecolumn->type) && isset($tablecolumn->key)) $where .= " AND ";
-	if (isset($tablecolumn->key)) $where .= "`key` = '".strtok($tablecolumn->key, " (\t")."'";
-		$query = "SELECT `".implode("`, `", $columns)."` FROM glpi_plugin_archimap_configs".($where?" WHERE ".$where:"")." ORDER BY `".$columns[0]."`"; // first column only: sorting on the long "value" column logs a MySQL max_sort_length warning
-//Toolbox::logInFile("debug", "getconfig.php:".$query."\n");
-//var_dump($query);
-		if ($result=$DB->doQuery($query)) {
-			if ($DB->numrows($result)>0)
-			{	while ($data=$DB->fetchAssoc($result)) {
-//Toolbox::logInFile("gettables", print_r($datas,TRUE)."\n");
-					$datas[$key][$data[$columns[0]]]=$data;
-				}
-			}
-			else
-				$datas[$key]["error"]["msg"]="No data found";
-		}
-		else {
-			$datas[$key]["error"]["msg"]="SQL error";
-		}
-}
-//var_dump($datas);
-//Toolbox::logInFile("gettables", print_r($datas,TRUE)."\n");
+header('Content-Type: application/json; charset=UTF-8');
 echo json_encode($datas);
-?>

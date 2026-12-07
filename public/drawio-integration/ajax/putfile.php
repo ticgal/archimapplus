@@ -32,54 +32,40 @@
  * ---------------------------------------------------------------------
  */
 
-if (isset($_GET['dir'])) {
-	$dir = $_GET['dir'];
-	if (strpos($dir,'.') !== false)
-		die("No '.' allowed in 'dir' parameter of POST request 'putfile'");
-} else {
-    die("No 'dir' parameter in POST request 'putfile'");
+PluginArchimapAjaxguard::checkUpdate();
+
+// Images can only be saved in the images folder of the editor
+if (($_GET['dir'] ?? '') !== 'images') {
+   PluginArchimapAjaxguard::deny("invalid 'dir' parameter in POST request 'putfile'");
 }
-if (isset($_GET['filename'])) {
-	$filename = rawurldecode($_GET['filename']);
-	if (strpos($filename,'.') !== false)
-		die("No '.' allowed in 'filename' parameter of POST request 'putfile'");
-} else {
-    die("No 'filename' parameter in POST request 'putfile'");
+$filename = rawurldecode((string) ($_GET['filename'] ?? ''));
+if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _()-]{0,99}$/', $filename)) {
+   PluginArchimapAjaxguard::deny("invalid 'filename' parameter in POST request 'putfile'");
 }
-if (isset($_GET['extension'])) {
-//	$extension = rawurldecode($_GET['extension']);
-    $extension = preg_replace("/[^a-zA-Z]+/", "", rawurldecode($_GET['extension']));
-    if (!in_array(strtolower($extension), [ 'jpg', 'jpeg', 'gif', 'png' ])) {
-        die("invalid 'extension' parameter in POST request 'putfile'");
-    }
-} else {
-    die("No 'extension' parameter in POST request 'putfile'");
+$extension = strtolower(preg_replace("/[^a-zA-Z]+/", "", rawurldecode((string) ($_GET['extension'] ?? ''))));
+if (!in_array($extension, ['jpg', 'jpeg', 'gif', 'png'], true)) {
+   PluginArchimapAjaxguard::deny("invalid 'extension' parameter in POST request 'putfile'");
 }
 $data = file_get_contents('php://input');
-// check and suppress "data:image/png;base64,", at the start of the data
-if (preg_match('/^data:image\/(\w+);base64,/', $data, $type)) {
-    $data = substr($data, strpos($data, ',') + 1);
-    $type = strtolower($type[1]); // jpg, png, gif
-
-    if (!in_array($type, [ 'jpg', 'jpeg', 'gif', 'png' ])) {
-        die("invalid image type in POST body 'putfile'");
-    }
-    $data = str_replace( ' ', '+', $data );
-    $data = base64_decode($data);
-
-    if ($data === false) {
-        die("base64_decode failed in POST body 'putfile'");
-    }
-} else {
-    die("POST body 'putfile' did not match with image data");
+if (!is_string($data) || strlen($data) > 8000000 || !preg_match('/^data:image\/(\w+);base64,/', $data, $type)) {
+   PluginArchimapAjaxguard::deny("POST body 'putfile' did not match with image data");
+}
+$type = strtolower($type[1]);
+if (!in_array($type, ['jpg', 'jpeg', 'gif', 'png'], true)) {
+   PluginArchimapAjaxguard::deny("invalid image type in POST body 'putfile'");
+}
+$data = base64_decode(str_replace(' ', '+', substr($data, strpos($data, ',') + 1)), true);
+// the content must really be an image of the declared kind
+$info  = $data === false ? false : @getimagesizefromstring($data);
+$mimes = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif', 'png' => 'image/png'];
+if ($info === false || $info['mime'] !== $mimes[$type]) {
+   PluginArchimapAjaxguard::deny("POST body 'putfile' is not a valid image");
 }
 
-file_put_contents("img.{$type}", $data);
-if (file_put_contents(getcwd().'/../'.$dir.'/'.$filename.'.'.$extension, $data) === false)
-{
-	header('HTTP/1.1 500 Internal Server Error saving file '.getcwd().'/../'.$dir.'/'.$filename.$extension);
+$target = Plugin::getPhpDir("archimapplus") . '/public/drawio-integration/images/' . $filename . '.' . $extension;
+if (file_put_contents($target, $data) === false) {
+   http_response_code(500);
 } else {
-	header('HTTP/1.1 200 OK');
-	Toolbox::logInFile('putfile', getcwd().'/../'.$dir.'/'.$filename.'.'.$extension." saved\n");
+   http_response_code(200);
+   Toolbox::logInFile('putfile', $filename . '.' . $extension . " saved\n");
 }
-?>

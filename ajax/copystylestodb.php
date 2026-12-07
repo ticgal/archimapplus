@@ -45,6 +45,10 @@ if ($result=$DB->doQuery($query)) {
 	}
 	if (isset($datas['value']))
 	{
+		if (!preg_match(PluginArchimapAjaxguard::STYLE_FILE_NAME, $datas['value'])) {
+			Toolbox::logInFile("archimapplus", "copystylestodb : invalid source file name, nothing read");
+			return;
+		}
 		$filename = Plugin::getPhpDir("archimapplus")."/public/drawio-integration/styles/" . $datas['value'];
 		$styles = file_get_contents($filename);
 		if ($styles)

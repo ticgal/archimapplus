@@ -23,34 +23,37 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$forbidden_tables = ['glpi_users', 'glpi_authldaps', 'glpi_authmails', 'glpi_certificates'];
-$DB = new DB;
-$tables = file_get_contents('php://input');
-$tables = (is_string($tables) && trim($tables) !== '') ? json_decode($tables) : [];
-if (!is_array($tables) && !is_object($tables)) {
-   $tables = [];
+
+global $DB;
+
+PluginArchimapAjaxguard::checkUpdate();
+
+$tables = PluginArchimapAjaxguard::jsonBody();
+$datas  = [];
+foreach ($tables as $key => $tablecolumn) {
+   if (!is_array($tablecolumn) || !isset($tablecolumn['table'], $tablecolumn['column'])) {
+      continue;
+   }
+   $table = PluginArchimapAjaxguard::tableOrFalse($tablecolumn['table']);
+   if ($table === false) {
+      continue;
+   }
+   $columns = PluginArchimapAjaxguard::columns((string) $tablecolumn['column'], false, $table);
+   if (!$columns) {
+      continue;
+   }
+   $query = "SELECT DISTINCT " . implode(', ', array_column($columns, 'sql'))
+      . " FROM " . $DB->quoteName($table)
+      . ' WHERE 1=1' . PluginArchimapAjaxguard::entityRestriction($table)
+      . " LIMIT 1000";
+   try {
+      $result = $DB->doQuery($query);
+   } catch (\Throwable $e) {
+      continue;
+   }
+   while ($data = $DB->fetchAssoc($result)) {
+      $datas[$key][] = count($columns) == 1 ? $data[$columns[0]['name']] : $data;
+   }
 }
-$datas = [];
-foreach($tables as $key => $tablecolumn) {
-	if (!isset($tablecolumn->table) || !isset($tablecolumn->column)) {
-		continue;
-	}
-	$table = $tablecolumn->table;
-	$column = $tablecolumn->column;
-	$columncount = substr_count($column, ",") + 1;
-	if (!in_array(strtolower($table), $forbidden_tables)) {
-		$query = "SELECT DISTINCT $column FROM $table";
-//Toolbox::logInFile("gettables", $query."\n");
-//var_dump($query);
-		if ($result=$DB->doQuery($query)) {
-			while ($data=$DB->fetchAssoc($result)) {
-				$datas[$key][]=$columncount == 1 ? $data[$column]: $data;
-			}
-		}
-	} 
-}
-//Toolbox::logInFile("gettables", print_r($datas,TRUE)."\n");
-//var_dump($datas);
+header('Content-Type: application/json; charset=UTF-8');
 echo json_encode($datas);
-?>

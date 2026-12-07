@@ -32,52 +32,29 @@
  * ---------------------------------------------------------------------
  */
 
-$allowed_dirs = [
-	'archimapplus/public/drawio-integration/images',
-	'archimapplus/public/drawio/src/main/webapp/img',
-	'archimap/public/drawio-integration/images',
-	'archimap/public/drawio/src/main/webapp/img'
-];
-if (isset($_GET['dir'])) {
-	$dir = $_GET['dir'];
-//	check that dir is allowed
-	$allowed = FALSE;
-	foreach ($allowed_dirs as $allowed_dir)
-	{
-		if (strpos($dir, $allowed_dir) !== FALSE)
-		{	$allowed = TRUE;
-			break;
-		}
-	}
-	if ($allowed)
-	{
-		$script_filename = $_SERVER['SCRIPT_FILENAME'];
-		$position = strpos($script_filename, '/archimapplus');
-		if ($position === false) {
-			$position = strpos($script_filename, '/archimap');
-		}
-		if ($position === false) {
-			die("Unable to resolve plugin root directory in 'getfile.php'");
-		}
-		$rootdir = substr($script_filename, 0, $position);
-		$directories = glob($rootdir.$dir.'/*', GLOB_ONLYDIR);
-	}
-	else
-		die("'dir' parameter of GET request to 'getfile.php' is not allowed");
-} else {
-    die("No 'dir' parameter in GET request to 'getfile.php'");
+PluginArchimapAjaxguard::checkRead();
+
+// Only the image folders shipped with the plugin can be listed
+$allowed = '#^/?(?:archimapplus|archimap)/public/(drawio-integration/images|drawio/src/main/webapp/img)((?:/[A-Za-z0-9 _-][A-Za-z0-9 _.-]*)*)$#';
+$dir     = isset($_GET['dir']) ? (string) $_GET['dir'] : '';
+if (!preg_match($allowed, $dir, $matches)) {
+   PluginArchimapAjaxguard::deny("'dir' parameter is not allowed", 403);
 }
-// get image filenames
-$filenames = glob($rootdir.$dir.'/*.{jpeg,jpg,png,gif}', GLOB_BRACE);
-// get images
-$files = [];
-foreach ($filenames as $filename)
-{
-	$files[] = base64_encode(file_get_contents($filename));
+$root = realpath(Plugin::getPhpDir("archimapplus") . '/public/' . $matches[1]);
+$path = $root === false ? false : realpath($root . $matches[2]);
+// the resolved folder must still be inside the allowed one
+if ($root === false || $path === false || !is_dir($path) || ($path !== $root && strpos($path, $root . DIRECTORY_SEPARATOR) !== 0)) {
+   PluginArchimapAjaxguard::deny("'dir' parameter is not allowed", 403);
 }
 
-$data = ["directories" => $directories,
-		"filenames" => $filenames,
-		"files" => $files];
-echo json_encode($data);
-?>
+$directories = [];
+foreach (glob($path . '/*', GLOB_ONLYDIR) ?: [] as $directory) {
+   $directories[] = basename($directory);
+}
+$filenames = [];
+foreach (glob($path . '/*.{jpeg,jpg,png,gif}', GLOB_BRACE) ?: [] as $filename) {
+   $filenames[] = basename($filename);
+}
+
+header('Content-Type: application/json; charset=UTF-8');
+echo json_encode(["directories" => $directories, "filenames" => $filenames]);

@@ -712,86 +712,91 @@ class PluginArchimapGraph extends CommonDBTM {
       }
       parent::processMassiveActionsForOneItemtype($ma, $item, $ids);
    }
-   function link($ID, $newgraph, $oldgraph=NULL) {
-		global $DB;
-		// analyze new version
-		libxml_use_internal_errors(true);
-		$newxml=simplexml_load_string(htmlspecialchars_decode(stripslashes(rawurldecode($newgraph)))); //parse the decoded and stripped xml representing a graph
-		foreach( libxml_get_errors() as $error ) {
-			Toolbox::logInFile('graph', 'error='.print_r($error, true));
-		}
-		$newelements = [];
-		foreach($newxml->diagram as $newdiagram) {
-			$diagram = urldecode(zlib_decode(base64_decode($newdiagram, TRUE))); // decode the base64, decompress (inflate) and url-decode the diagram
-			$diagramxml = simplexml_load_string($diagram); // load the xml into a structure
-			foreach($diagramxml->xpath('//Array[@autocompleteobject]') as $customelement) { // find elements with 'autocompleteobject' in customproperties
-               $itemtype = (string)$customelement['autocompleteobject']; // get the 'autocompleteobject' attribute
-               $item_id = (string)$customelement['glpi_id']; // get the 'glpi_id' attribute
-               if (!empty($itemtype) && !empty($item_id))
-                  isset($newelements[$itemtype][$item_id])? $newelements[$itemtype][$item_id] += 1 : $newelements[$itemtype][$item_id] = 0;
-               $itemtype = "";
-               $item_id ="";
-			}
-		}
-		// analyze previous version (still present in DB)
-		if (!$oldgraph) {
-            $query = "SELECT graph FROM glpi_plugin_archimap_graphs where id = $ID";
-            $result=$DB->doQuery($query);
-            $data = $DB->fetchAssoc($result);
-			$oldgraph = $data['graph'];
-        }
-		$oldxml=simplexml_load_string(htmlspecialchars_decode(stripslashes(rawurldecode($oldgraph)))); //parse the decoded and stripped xml representing a graph
-		foreach( libxml_get_errors() as $error ) {
-			Toolbox::logInFile('graph', 'error='.print_r($error, true));
-		}
-		$oldelements = [];
-		if ($oldxml)
-		{
-			foreach($oldxml->diagram as $olddiagram) {
-				$diagram = urldecode(zlib_decode(base64_decode($olddiagram, TRUE))); // decode the base64, decompress (inflate) and url-decode the diagram
-				$diagramxml = simplexml_load_string($diagram); // load the xml into a structure
-				foreach($diagramxml->xpath('//Array[@autocompleteobject]') as $customelement) { // find elements with 'autocompleteobject' in customproperties
-                     $itemtype = (string)$customelement['autocompleteobject']; // get the 'autocompleteobject' attribute
-                     $item_id = (string)$customelement['glpi_id']; // get the 'glpi_id' attribute
-                     if (!empty($itemtype) && !empty($item_id))
-                        isset($oldelements[$itemtype][$item_id])? $oldelements[$itemtype][$item_id] += 1 : $oldelements[$itemtype][$item_id] = 0;
-                     $itemtype = "";
-                     $item_id ="";
-				}
-			}
-			// look for deleted elements and delete them in table glpi_plugin_archimap_graphs_items
-			foreach($oldelements as $itemtype => $arr_id) { // loop through oldelements
-				$itemlist = "";
-				$query = "delete from glpi_plugin_archimap_graphs_items where plugin_archimap_graphs_id = ".$ID/*$this->fields['id']*/." and itemtype = '".$itemtype."' and items_id in (" ;
-					foreach($arr_id as $item_id => $count) {
-					if (!isset($newelements[$itemtype][$item_id])) { // if it doesn't exist in newelement
-						$itemlist .= $item_id.","; // it is added to the list of elements to be suppressed
-					}
-				}
-				if (strlen($itemlist) > 1) {
-					$itemlist = substr($itemlist, 0, -1); // remove last comma
-					$query .= $itemlist.")";
-					$result=$DB->doQuery($query);
-				}
-			}
-		}
-		// look for new elements and add them in table glpi_plugin_archimap_graphs_items
-		foreach($newelements as $itemtype => $arr_id) { // loop through newelements
-			$itemlist = "";
-			$query = "INSERT IGNORE glpi_plugin_archimap_graphs_items (plugin_archimap_graphs_id,items_id,itemtype) values ";
-			foreach($arr_id as $item_id => $count) {
-				if (!isset($oldelements[$itemtype][$item_id])) { // if it doesn't exist in oldelement
-					if ($item_id)
-						$itemlist .= "(".$ID/*$this->fields['id']*/.",".$item_id.",'".$itemtype."'),"; // add it to the list of elements to be inserted
-				}
-			}
-			if (strlen($itemlist) > 1) {
-				$itemlist = substr($itemlist, 0, -1); // remove last comma
-				$query .= $itemlist;
-				$result=$DB->doQuery($query);
-			}
-		}
-	}
-}
+   /**
+    * Reads the "autocompleteobject"/"glpi_id" pairs of an (encoded) diagram.
+    *
+    * @param string $graph      encoded graph (url-encoded mxfile)
+    * @param array  $itemtypes  accepted itemtypes
+    *
+    * @return array [itemtype => [items_id => count]]
+    */
+   private function getLinkedElements($graph, array $itemtypes) {
+      libxml_use_internal_errors(true);
+      $xml = simplexml_load_string(htmlspecialchars_decode(stripslashes(rawurldecode((string) $graph)))); //parse the decoded and stripped xml representing a graph
+      foreach (libxml_get_errors() as $error) {
+         Toolbox::logInFile('graph', 'error='.print_r($error, true));
+      }
+      libxml_clear_errors();
+      $elements = [];
+      if (!$xml) {
+         return $elements;
+      }
+      foreach ($xml->diagram as $diagram) {
+         $inflated = zlib_decode(base64_decode((string) $diagram, true)); // decode the base64 and decompress (inflate) the diagram
+         if ($inflated === false) {
+            continue;
+         }
+         $diagramxml = simplexml_load_string(urldecode($inflated)); // url-decode and load the xml into a structure
+         if (!$diagramxml) {
+            continue;
+         }
+         foreach ($diagramxml->xpath('//Array[@autocompleteobject]') as $customelement) { // find elements with 'autocompleteobject' in customproperties
+            $itemtype = (string) $customelement['autocompleteobject'];
+            $item_id  = (string) $customelement['glpi_id'];
+            // only registered itemtypes and numeric ids reach the database
+            if (!in_array($itemtype, $itemtypes, true) || !ctype_digit($item_id) || (int) $item_id <= 0) {
+               continue;
+            }
+            $item_id = (int) $item_id;
+            isset($elements[$itemtype][$item_id]) ? $elements[$itemtype][$item_id] += 1 : $elements[$itemtype][$item_id] = 0;
+         }
+      }
+      return $elements;
+   }
 
+   function link($ID, $newgraph, $oldgraph=NULL) {
+      global $DB;
+      $ID = (int) $ID;
+      if ($ID <= 0) {
+         return;
+      }
+      $itemtypes   = self::getTypes(true);
+      $newelements = $this->getLinkedElements($newgraph, $itemtypes);
+
+      if (!$oldgraph) {
+         $data = $DB->request(['SELECT' => 'graph', 'FROM' => 'glpi_plugin_archimap_graphs', 'WHERE' => ['id' => $ID]])->current();
+         $oldgraph = $data['graph'] ?? '';
+      }
+      $oldelements = $this->getLinkedElements($oldgraph, $itemtypes);
+
+      // elements that disappeared from the diagram are unlinked
+      foreach ($oldelements as $itemtype => $arr_id) {
+         $removed = [];
+         foreach (array_keys($arr_id) as $item_id) {
+            if (!isset($newelements[$itemtype][$item_id])) {
+               $removed[] = $item_id;
+            }
+         }
+         if ($removed) {
+            $DB->delete('glpi_plugin_archimap_graphs_items', [
+               'plugin_archimap_graphs_id' => $ID,
+               'itemtype'                  => $itemtype,
+               'items_id'                  => $removed,
+            ]);
+         }
+      }
+      // new elements are linked
+      foreach ($newelements as $itemtype => $arr_id) {
+         $rows = [];
+         foreach (array_keys($arr_id) as $item_id) {
+            if (!isset($oldelements[$itemtype][$item_id])) {
+               $rows[] = '(' . $ID . ',' . (int) $item_id . ',' . $DB->quote($itemtype) . ')';
+            }
+         }
+         if ($rows) {
+            $DB->doQuery("INSERT IGNORE `glpi_plugin_archimap_graphs_items` (`plugin_archimap_graphs_id`,`items_id`,`itemtype`) VALUES " . implode(',', $rows));
+         }
+      }
+   }
+}
 ?>

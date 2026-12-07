@@ -16,3 +16,6 @@
 - The autocomplete no longer fails with an error when the source plugin is not installed.
 - Uninstalling the plugin now removes all its tables and rights.
 - Saving the editor styles no longer fails.
+- The diagram editor endpoints now require the plugin rights and only run validated queries on allowed tables.
+- The diagram editor can no longer save images outside its images folder or list other folders.
+- The link and unlink diagram endpoints now require POST and the update right on the diagram.

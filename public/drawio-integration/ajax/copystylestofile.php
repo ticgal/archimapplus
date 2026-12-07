@@ -40,7 +40,11 @@ if ($result=$DB->doQuery($query)) {
 	$data=$DB->fetchAssoc($result);
 	if (isset($data['value']))
 	{
-		$filename = "../styles/" . $data['value'];
+		if (!preg_match(PluginArchimapAjaxguard::STYLE_FILE_NAME, $data['value'])) {
+			Toolbox::logInFile("archimapplus", "copystylestofile : invalid destination file name, nothing written");
+			return;
+		}
+		$filename = Plugin::getPhpDir("archimapplus")."/public/drawio-integration/styles/" . $data['value'];
 		$stylesheet = "<mxStylesheet>";
 		$query = "SELECT * FROM `glpi_plugin_archimap_configs` WHERE `type` = 'STYLE' ORDER BY `key`";
 		if ($result=$DB->doQuery($query))

@@ -23,30 +23,32 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$DB = new DB;
-$keys = file_get_contents('php://input');
-if (isset($keys)) {
-	$keys = json_decode($keys);
-} else {
-    die("No 'keys' contained in body of POST request 'getconfig'");
-}
-$datas = [];
+
+global $DB;
+
+PluginArchimapAjaxguard::checkConfig();
+
+$keys     = PluginArchimapAjaxguard::jsonBody();
+$datas    = [];
 $nbstyles = 0;
-foreach($keys as $key => $typevalue) {
-	$type = $typevalue->type;
-	$value = $typevalue->value;
-    $query = "UPDATE glpi_plugin_archimap_configs SET value = '$value' WHERE type = '$type' and `key` = '$key';";
-//Toolbox::logInFile("postconfig", "postconfig ".$query."\n");
-//var_dump($query);
-    $result=$DB->doQuery($query);
-    $datas[$key] = $DB->getAffectedRows();
-    if ($type == 'STYLE') $nbstyles++;
+foreach ($keys as $key => $typevalue) {
+   if (!is_array($typevalue) || !isset($typevalue['type'], $typevalue['value'])
+       || !is_string($typevalue['type']) || !is_string($typevalue['value'])) {
+      continue;
+   }
+   $type = $typevalue['type'];
+   $key  = (string) $key;
+   if (!PluginArchimapAjaxguard::isValidConfig($type, $key, $typevalue['value'])) {
+      PluginArchimapAjaxguard::deny('Invalid configuration entry');
+   }
+   $DB->update('glpi_plugin_archimap_configs', ['value' => $typevalue['value']], ['type' => $type, 'key' => $key]);
+   $datas[$key] = $DB->getAffectedRows();
+   if ($type == 'STYLE') {
+      $nbstyles++;
+   }
 }
-//var_dump($datas);
-echo json_encode($result);
-if ($nbstyles)
-{
-	include (Plugin::getPhpDir("archimapplus")."/public/drawio-integration/ajax/copystylestofile.php"); // copy STYLE entries into file
+header('Content-Type: application/json; charset=UTF-8');
+echo json_encode($datas);
+if ($nbstyles) {
+   include (Plugin::getPhpDir("archimapplus")."/public/drawio-integration/ajax/copystylestofile.php"); // copy STYLE entries into file
 }
-?>

@@ -23,29 +23,36 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$DB = new DB;
-//header("Content-Type: text/html; charset=UTF-8");
-if (isset($_GET['plugin_archimap_graphs_id'])) {
-	$plugin_archimap_graphs_id = $DB->escape($_GET['plugin_archimap_graphs_id']);
-} else {
-    die("No 'plugin_archimap_graphs_id' parameter");
+
+global $DB;
+
+// State-changing action: POST only, never GET (GET requests are not checked against CSRF)
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+   PluginArchimapAjaxguard::deny('POST required', 405);
 }
-if (isset($_GET['items'])) {
-$items = json_decode(stripslashes(urldecode($_GET['items'])));
-} else {
-    die("No 'items' parameter");
+PluginArchimapAjaxguard::checkUpdate();
+
+$graphs_id = (int) ($_POST['plugin_archimap_graphs_id'] ?? 0);
+$graph     = new PluginArchimapGraph();
+if ($graphs_id <= 0 || !$graph->getFromDB($graphs_id) || !$graph->can($graphs_id, UPDATE)) {
+   PluginArchimapAjaxguard::deny('Graph not found', 404);
 }
-$query = "INSERT IGNORE glpi_plugin_archimap_graphs_items (plugin_archimap_graphs_id,items_id,itemtype) values";
-$first = TRUE;
+$items = json_decode((string) ($_POST['items'] ?? ''), true);
+if (!is_array($items)) {
+   PluginArchimapAjaxguard::deny("No 'items' parameter");
+}
+$types = PluginArchimapGraph::getTypes(true);
 foreach ($items as $itemtype => $items_id) {
-	foreach ($items_id as $item_id) {
-		if (!$first)
-			$query .= ", ";
-		$query .= "( ".$plugin_archimap_graphs_id.",".$item_id.",'".$itemtype."')";
-		$first = FALSE;
-	}
+   if (!in_array($itemtype, $types, true) || !is_array($items_id)) {
+      continue;
+   }
+   foreach ($items_id as $item_id) {
+      if (is_numeric($item_id) && (int) $item_id > 0) {
+         $DB->insert('glpi_plugin_archimap_graphs_items', [
+            'plugin_archimap_graphs_id' => $graphs_id,
+            'items_id'                  => (int) $item_id,
+            'itemtype'                  => $itemtype,
+         ]);
+      }
+   }
 }
-//Toolbox::logInFile("linkgraph", $query."\n");
-$result=$DB->doQuery($query);
-?>

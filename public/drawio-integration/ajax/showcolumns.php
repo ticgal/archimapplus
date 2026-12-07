@@ -23,31 +23,39 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$DB = new DB;
-$tablefields = file_get_contents('php://input');
-$tablefields = (is_string($tablefields) && trim($tablefields) !== '') ? json_decode($tablefields) : [];
-if (!is_array($tablefields) && !is_object($tablefields)) {
-   $tablefields = [];
+
+global $DB;
+
+PluginArchimapAjaxguard::checkUpdate();
+
+$tablefields = PluginArchimapAjaxguard::jsonBody();
+$datas       = [];
+foreach ($tablefields as $id => $criteria) {
+   if (!is_array($criteria) || !isset($criteria['table'])) {
+      continue;
+   }
+   $table = PluginArchimapAjaxguard::tableOrFalse($criteria['table']);
+   if ($table === false) {
+      continue;
+   }
+   // the only filter the editor uses is "Field = 'name'"
+   $field = null;
+   if (!empty($criteria['where'])) {
+      if (!preg_match("/^\s*Field\s*=\s*'([A-Za-z0-9_]+)'\s*$/", (string) $criteria['where'], $matches)) {
+         continue;
+      }
+      $field = $matches[1];
+   }
+   try {
+      $result = $DB->doQuery("SHOW COLUMNS FROM " . $DB->quoteName($table));
+   } catch (\Throwable $e) {
+      continue;
+   }
+   while ($data = $DB->fetchAssoc($result)) {
+      if ($field === null || $data['Field'] === $field) {
+         $datas[$id] = $data;
+      }
+   }
 }
-$datas = [];
-foreach($tablefields as $id => $criteria) {
-	if (!isset($criteria->table)) {
-		continue;
-	}
-	$table = $criteria->table;
-	$where = $criteria->where ?? '';
-	$query = "SHOW COLUMNS FROM $table";
-	if ($where)
-		$query .= " WHERE ".$where;
-//Toolbox::logInFile("showcolumns", $query."\n");
-//echo $query;
-	if ($result=$DB->doQuery($query)) {
-		while ($data=$DB->fetchAssoc($result)) {
-			$datas[$id]=$data;
-		}
-	}
-}
-//var_dump($datas);
+header('Content-Type: application/json; charset=UTF-8');
 echo json_encode($datas);
-?>

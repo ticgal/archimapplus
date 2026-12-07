@@ -23,43 +23,39 @@
  along with Archimap. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
- 
-$forbidden_tables = ['glpi_users', 'glpi_authldaps', 'glpi_authmails', 'glpi_certificates'];
-$DB = new DB;
 
-$cells = file_get_contents('php://input');
-if (isset($cells)) {
-	$cells = json_decode($cells);
-} else {
-    die("No 'cells' contained in body of POST request 'getcustomproperties'");
+global $DB;
+
+PluginArchimapAjaxguard::checkRead();
+
+$cells = PluginArchimapAjaxguard::jsonBody();
+$data  = [];
+foreach ($cells as $id => $cell) {
+   if (!is_array($cell) || !isset($cell['key'], $cell['tablename']) || !ctype_digit((string) $id)) {
+      continue;
+   }
+   $table = PluginArchimapAjaxguard::tableOrFalse($cell['tablename']);
+   if ($table === false) {
+      continue;
+   }
+   $jointtables   = PluginArchimapAjaxguard::joins((string) ($cell['jointtables'] ?? ''));
+   $jointcolumns  = PluginArchimapAjaxguard::columns((string) ($cell['jointcolumns'] ?? ''), true);
+   $jointcolumns  = $jointcolumns ? ', ' . implode(', ', array_column($jointcolumns, 'sql')) : '';
+   $jointcriteria = PluginArchimapAjaxguard::condition((string) ($cell['jointcriteria'] ?? ''));
+   $query = "SELECT " . $DB->quoteName($table) . ".`id` AS `glpi_id`" . $jointcolumns
+      . " FROM " . $DB->quoteName($table) . $jointtables
+      . " WHERE " . $DB->quoteName($table) . ".`id` = " . (int) $id
+      . ($jointcriteria !== '' ? " " . $jointcriteria : "")
+      . PluginArchimapAjaxguard::entityRestriction($table)
+      . " LIMIT 1";
+   try {
+      $result = $DB->doQuery($query);
+   } catch (\Throwable $e) {
+      $result = false;
+   }
+   if ($result) {
+      $data[(string) $cell['key']] = $DB->fetchAssoc($result);
+   }
 }
-$data = [];
-foreach($cells as $id => $cell) {
-	$key = $DB->escape($cell->key);
-	$table = $DB->escape($cell->tablename);
-	if (isset($cell->jointtables)) {
-		$firstword = strtok($cell->jointtables, ' ');
-		$jointreservedword = array("LEFT", "INNER", "RIGHT", "JOIN", "NATURAL", "STRAIGHT_JOIN");
-		if ( in_array(strtoupper($firstword), $jointreservedword)
-            || trim($cell->jointtables) == "") {
-			$jointtables = $DB->escape($cell->jointtables);
-		} else {
-			$jointtables = ", ".$DB->escape($cell->jointtables);
-		}
-	} else {
-		$jointtables = "";
-	}
-	$jointcolumns = (isset($cell->jointcolumns))? ", ".$DB->escape($cell->jointcolumns) : "";
-	$jointcriteria = (isset($cell->jointcriteria))? $DB->escape($cell->jointcriteria) : "";
-	if (!in_array(strtolower($table), $forbidden_tables)) {
-        $query = "SELECT $table.id as glpi_id $jointcolumns from $table $jointtables \nwhere $table.id = $id $jointcriteria";
-//Toolbox::logInFile("getcustomproperties", $query."\n");
-//var_dump($query);
-        if ($result=$DB->doQuery($query)) {
-            $data[$key]=$DB->fetchAssoc($result);
-        } 
-	} 
-}
-//var_dump($data);
+header('Content-Type: application/json; charset=UTF-8');
 echo json_encode($data);
-?>
