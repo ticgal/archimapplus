@@ -79,6 +79,8 @@ rm -rf .tx
 rm -rf $PLUGINNAME.xml
 rm -rf screenshots
 rm -rf locales/localazy*
+rm -rf docs features phpstan.neon .gitattributes .github
+rm -rf Archimap-screenshot*.png
 
 echo "Creating tarball"
 cd ..

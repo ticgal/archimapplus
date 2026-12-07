@@ -21,4 +21,5 @@
 - The link and unlink diagram endpoints now require POST and the update right on the diagram.
 - Names, serial numbers, comments and configuration values are now escaped when displayed.
 - The diagram editor no longer sends the user's API token to the browser.
+- The package no longer includes third-party demo and test pages, which allowed file uploads to the server.
 - The "Associated items" tab no longer fails when a diagram is linked to an entity.
