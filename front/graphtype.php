@@ -24,7 +24,10 @@
  --------------------------------------------------------------------------
  */
 
-$dropdown = new PluginArchimapGraphtype();
-include (GLPI_ROOT . "/front/dropdown.common.php");
+use Glpi\Controller\GenericListController;
+use Symfony\Component\HttpFoundation\Request;
 
-?>
+$request = Request::createFromGlobals();
+$request->attributes->set('class', PluginArchimapGraphtype::class);
+
+return (new GenericListController())($request);

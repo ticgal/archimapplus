@@ -31,7 +31,7 @@ if (!defined('GLPI_ROOT')) {
 class PluginArchimapGraphstate extends CommonDropdown {
 
    public static string $rightname = "plugin_archimap";
-   var $can_be_translated  = true;
+   public bool $can_be_translated  = true;
    
    static function getTypeName($nb=0) {
 

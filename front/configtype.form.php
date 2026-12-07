@@ -24,7 +24,10 @@
  --------------------------------------------------------------------------
  */
 
-$dropdown = new PluginArchimapConfigtype();
-include (GLPI_ROOT . "/front/dropdown.common.form.php");
+use Glpi\Controller\DropdownFormController;
+use Symfony\Component\HttpFoundation\Request;
 
-?>
+$request = Request::createFromGlobals();
+$request->attributes->set('class', PluginArchimapConfigtype::class);
+
+return (new DropdownFormController())($request);
