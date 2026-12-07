@@ -33,8 +33,8 @@ class PluginArchimapDiagram extends CommonDBChild {
    public static string $rightname = "plugin_archimap";
 
    // From CommonDBChild
-   static public $itemtype = 'PluginArchimapGraph';
-   static public $items_id = 'plugin_archimap_graph_id';
+   public static string $itemtype = 'PluginArchimapGraph';
+   public static string $items_id = 'plugin_archimap_graph_id';
 
    static function getTypeName($nb=0) {
 
