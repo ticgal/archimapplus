@@ -43,7 +43,7 @@ class PluginArchimapAjaxguard {
    const BLOCKED_TABLES = '/^glpi_(users|useremails|authldaps|authldapreplicates|authmails|apiclients|configs|'
       . 'oauth\w*|mailcollectors|snmpcredentials|certificates|queuednotification\w*|notificationtargets|'
       . 'profiles\w*|profilerights|crontasks\w*|plugins|logs|events|savedsearches\w*|dashboards\w*|'
-      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|knowbaseitems\w*|\w*templates?\w*|webhooks\w*|plugin_\w*configs?)$/';
+      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|(ticket|change|problem|project)costs|knowbaseitems\w*|\w*templates?\w*|webhooks\w*|plugin_\w*configs?)$/';
 
    /** Tables without entities_id that are harmless to read (link tables of dropdown data). */
    const ENTITYLESS_TABLES = ['glpi_items_operatingsystems'];

@@ -2492,8 +2492,8 @@ mxCellEditor.prototype.installListeners = function(elt)
 												// property names are replaced only OUTSIDE the string literals of the expression
 												var propregex = new RegExp(propnames.join('|'), 'g');
 												var pieces = expression.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/);
-												// template literals, comments and regular expression literals are not part of the expressions of the shapes: refuse them
-												var unsafe = pieces.some(function(part, index) { return !(index % 2) && /`|\//.test(part); });
+												// line breaks, HTML comments, template literals, comments and regular expression literals are not part of the expressions of the shapes: refuse them
+												var unsafe = /[\r\n\u2028\u2029]|<!--|-->/.test(expression) || pieces.some(function(part, index) { return !(index % 2) && /`|\//.test(part); });
 												expression = unsafe ? "''" : pieces.map(function(part, index) {
 													return (index % 2) ? part : part.replace(propregex, function(match) {
 														return JSON.stringify(String(customproperties[match]));
