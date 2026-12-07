@@ -27,7 +27,7 @@
 Html::header(PluginArchimapGraph::getTypeName(2), '', "assets","pluginarchimapmenu");
 $graph = new PluginArchimapGraph();
 
-if ($graph->canView() || Session::haveRight("config", UPDATE)) {
+if ($graph->canView()) {
    Search::show('PluginArchimapGraph');
 } else {
    throw new \Glpi\Exception\Http\AccessDeniedHttpException();

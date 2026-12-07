@@ -58,9 +58,9 @@ if ($result=$DB->doQuery($query)) {
 				$stylename = (string)$style['as'];  // get 'as' attribute (stylename)
 				$value = '<mxStylesheet>'.PHP_EOL.'\t'.$style->asXML().PHP_EOL.'</mxStylesheet>';
 
-				$query = "INSERT INTO `glpi_plugin_archimap_configs` (`type`, `key`, `value`) VALUES ('STYLE', '$stylename', '$value')";
+				$result = $DB->insert('glpi_plugin_archimap_configs', ['type' => 'STYLE', 'key' => $stylename, 'value' => $value]);
 
-				if ($result=$DB->doQuery($query)) {
+				if ($result) {
 					Toolbox::logInfo("copystylestodb : $stylename successfully inserted");
 				}
 				else

@@ -23,3 +23,7 @@
 - The diagram editor no longer sends the user's API token to the browser.
 - The package no longer includes third-party demo and test pages, which allowed file uploads to the server.
 - The "Associated items" tab no longer fails when a diagram is linked to an entity.
+- Massive actions on diagrams (add item, transfer, install, duplicate) now check the user's rights and entity.
+- Linking and unlinking an item from a diagram no longer swaps its columns when looking up the relation.
+- The plugin configuration now requires re-authentication, and the editor no longer accepts messages from other origins or can be framed by other sites.
+- Profile rights are no longer written into the session of other profiles.

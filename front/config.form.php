@@ -26,6 +26,7 @@
  */
 
 $config = new PluginArchimapConfig();
+PluginArchimapConfig::checkReAuthenticationOrRedirect();
 
 if (isset($_POST["add"])) {
 

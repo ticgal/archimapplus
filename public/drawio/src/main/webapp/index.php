@@ -1,3 +1,8 @@
+<?php
+// Added (security audit H-03): the editor can only be framed by the GLPI pages of the same origin
+header('X-Frame-Options: SAMEORIGIN');
+header("Content-Security-Policy: frame-ancestors 'self'");
+?>
 <!--[if IE]><meta http-equiv="X-UA-Compatible" content="IE=5" ><![endif]-->
 <!DOCTYPE html>
 <html>

@@ -1127,7 +1127,9 @@ App.main = function(callback, createUi)
 		
 		var configHandler = function(evt)
 		{
-			if (evt.source == op)
+			// Added (security audit H-03): the configuration, which can list plugins to load,
+			// is only accepted from a window of the same origin
+			if (evt.source == op && evt.origin === window.location.origin)
 			{
 				try
 				{

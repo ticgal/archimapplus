@@ -24,10 +24,12 @@
  --------------------------------------------------------------------------
  */
 
+PluginArchimapConfig::checkReAuthenticationOrRedirect();
+
 Html::header(PluginArchimapConfig::getTypeName(2), '', "config", "pluginarchimapconfigmenu");
 $config = new PluginArchimapConfig();
 
-if ($config->canView() || Session::haveRight("config", UPDATE)) {
+if ($config->canView()) {
    Search::show('PluginArchimapConfig');
 } else {
    throw new \Glpi\Exception\Http\AccessDeniedHttpException();

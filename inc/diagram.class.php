@@ -116,38 +116,6 @@ class PluginArchimapDiagram extends CommonDBChild {
 		echo "<script type=\"text/javascript\" src=\"../public/grapheditorbody.js?v=".PLUGIN_ARCHIMAP_VERSION."\"></script>\n";
 		echo "</div>\n";
 
-		require_once Plugin::getPhpDir("archimapplus")."/public/drawio-integration/ext/js-fileexplorer/server-side-helpers/file_explorer_fs_helper.php";
-
-		$options = array(
-		"base_url" => $CFG_GLPI['root_doc'] . "/plugins/archimapplus/public/drawio-integration/images/",
-		"protect_depth" => 1,  // Protects base directory + additional directory depth.
-		"recycle_to" => "Recycle Bin",
-		"temp_dir" => "/tmp",
-		"dot_folders" => false,  // .git, .svn, .DS_Store
-		"allowed_exts" => ".jpg, .jpeg, .png, .gif, .svg, .txt",
-		"allow_empty_ext" => false,
-		"thumbs_dir" => Plugin::getPhpDir("archimapplus")."/public/drawio-integration/images",
-		"thumbs_url" => $CFG_GLPI['root_doc'] . "/plugins/archimapplus/public/drawio-integration/images/",
-//		"thumb_create_url" => "https://localhost/fileexplorer?action=file_explorer_thumbnail&xsrftoken=qwerasdf",
-		"refresh" => true,
-		"rename" => false,
-		"file_info" => false,
-		"load_file" => false,
-		"save_file" => false,
-		"new_folder" => false,
-		"new_file" => ".txt",
-		"upload" => true,
-		"upload_limit" => 20000000,  // -1 for unlimited or an integer
-		"download" => false, //"user123-" . date("Y-m-d_H-i-s") . ".zip",
-		"download_module" => "",  // Server handler for single-file downloads:  "" (none), "sendfile" (Apache), "accel-redirect" (Nginx)
-		"download_module_prefix" => "",  // A string to prefix to the filename.  (For URI /protected access mapping for a Nginx X-Accel-Redirect to the system root)
-		"copy" => false,
-		"move" => false,
-		"recycle" => false,
-		"delete" => false
-	);
-
-		FileExplorerFSHelper::HandleActions("file_explorer_refresh", "file_explorer_", Plugin::getPhpDir("archimapplus")."/public/drawio-integration/images", $options);
 
 
 //      $options['candel'] = false;

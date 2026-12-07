@@ -598,44 +598,45 @@ class PluginArchimapGraph extends CommonDBTM {
    static function processMassiveActionsForOneItemtype(MassiveAction $ma, CommonDBTM $item,
                                                        array $ids) {
       global $DB;
-      
       $graph_item = new PluginArchimapGraph_Item();
-      
+      $input      = $ma->getInput();
+      $types      = self::getTypes(true);
       switch ($ma->getAction()) {
          case "plugin_archimap_add_item":
-            $input = $ma->getInput();
+            // $item is an asset (Computer...) selected in its own list: associate it to a diagram
+            $graph = new self();
+            $graphs_id = (int) ($input['plugin_archimap_graphs_id'] ?? 0);
             foreach ($ids as $id) {
-               $input = array('plugin_archimap_graphtypes_id' => $input['plugin_archimap_graphtypes_id'],
-                                 'items_id'      => $id,
-                                 'itemtype'      => $item->getType());
-               if ($graph_item->can(-1,UPDATE,$input)) {
-                  if ($graph_item->add($input)) {
-                     $ma->itemDone($item->getType(), $id, MassiveAction::ACTION_OK);
-                  } else {
-                     $ma->itemDone($item->getType(), $ids, MassiveAction::ACTION_KO);
-                  }
+               if ($graphs_id <= 0 || !in_array($item->getType(), $types, true)
+                   || !$item->can($id, READ) || !$graph->can($graphs_id, UPDATE)) {
+                  $ma->itemDone($item->getType(), $id, MassiveAction::ACTION_NORIGHT);
+                  continue;
+               }
+               $values = ['plugin_archimap_graphs_id' => $graphs_id,
+                          'items_id'                  => $id,
+                          'itemtype'                  => $item->getType()];
+               if ($graph_item->can(-1, UPDATE, $values) && $graph_item->add($values)) {
+                  $ma->itemDone($item->getType(), $id, MassiveAction::ACTION_OK);
                } else {
-                  $ma->itemDone($item->getType(), $ids, MassiveAction::ACTION_KO);
+                  $ma->itemDone($item->getType(), $id, MassiveAction::ACTION_KO);
                }
             }
-
             return;
          case "transfer" :
-            $input = $ma->getInput();
             if ($item->getType() == 'PluginArchimapGraph') {
-            foreach ($ids as $key) {
-                  $item->getFromDB($key);
-                  $type = PluginArchimapGraphtype::transfer($item->fields["plugin_archimap_graphtypes_id"], $input['entities_id']);
-                  if ($type > 0) {
-                     $values["id"] = $key;
-                     $values["plugin_archimap_Graphtypes_id"] = $type;
-                     $item->update($values);
+               $entities_id = (int) ($input['entities_id'] ?? -1);
+               foreach ($ids as $key) {
+                  // right on the diagram AND on the target entity
+                  if (!$item->can($key, UPDATE) || !Session::haveAccessToEntity($entities_id)) {
+                     $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_NORIGHT);
+                     $ma->addMessage($item->getErrorMessage(ERROR_RIGHT));
+                     continue;
                   }
-
-                  unset($values);
-                  $values["id"] = $key;
-                  $values["entities_id"] = $input['entities_id'];
-
+                  $type = PluginArchimapGraphtype::transfer($item->fields["plugin_archimap_graphtypes_id"], $entities_id);
+                  $values = ["id" => $key, "entities_id" => $entities_id];
+                  if ($type > 0) {
+                     $values["plugin_archimap_graphtypes_id"] = $type;
+                  }
                   if ($item->update($values)) {
                      $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_OK);
                   } else {
@@ -644,74 +645,64 @@ class PluginArchimapGraph extends CommonDBTM {
                }
             }
             return;
-
          case 'install' :
-            $input = $ma->getInput();
+         case 'uninstall':
+            $itemtype = (string) ($input['typeitem'] ?? '');
+            $items_id = (int) ($input['item_item'] ?? 0);
+            $target   = in_array($itemtype, $types, true) ? getItemForItemtype($itemtype) : false;
             foreach ($ids as $key) {
-               if ($item->can($key, UPDATE)) {
-                  $values = ['plugin_archimap_graphs_id' => $key,
-                                 'items_id'      => $input["item_item"],
-                                 'itemtype'      => $input['typeitem']];
-                  if ($graph_item->add($values)) {
-                     $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_OK);
-                  } else {
-                     $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_KO);
-                  }
-               } else {
+               if (!$item->can($key, UPDATE) || !$target || $items_id <= 0 || !$target->can($items_id, READ)) {
                   $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_NORIGHT);
                   $ma->addMessage($item->getErrorMessage(ERROR_RIGHT));
+                  continue;
                }
+               if ($ma->getAction() == 'install') {
+                  $values = ['plugin_archimap_graphs_id' => $key,
+                             'items_id'                  => $items_id,
+                             'itemtype'                  => $itemtype];
+                  $done = $graph_item->can(-1, UPDATE, $values) && $graph_item->add($values);
+               } else {
+                  $done = $graph_item->deleteItemByGraphsAndItem($key, $items_id, $itemtype);
+               }
+               $ma->itemDone($item->getType(), $key, $done ? MassiveAction::ACTION_OK : MassiveAction::ACTION_KO);
             }
             return;
-            
-         case 'uninstall':
-            $input = $ma->getInput();
-            foreach ($ids as $key) {
-               if ($val == 1) {
-                  if ($graph_item->deleteItemByGraphsAndItem($key,$input['item_item'],$input['typeitem'])) {
-                     $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_OK);
-                  } else {
-                     $ma->itemDone($item->getType(), $key, MassiveAction::ACTION_KO);
-                  }
-               }
-            }
-            return;
-
          case "duplicate" :
-            $input = $ma->getInput();
             if ($item->getType() == 'PluginArchimapGraph') {
-            foreach ($ids as $key) {
-				  $success = [];
-				  $failure = [];
-                  $item->getFromDB($key);
-				  $values = $item->fields;
-				  $name = $values["name"];
-
+               $repeat = max(1, min(20, (int) ($input['repeat'] ?? 1)));
+               foreach ($ids as $key) {
+                  if (!$item->can($key, READ)) {
+                     $ma->itemDone('PluginArchimapGraph', $key, MassiveAction::ACTION_NORIGHT);
+                     continue;
+                  }
+                  $values = $item->fields;
+                  $name   = $values["name"];
                   unset($values["id"]);
-				  for ($i = 1 ; $i <= $input['repeat'] ; $i++) {
-					$values["name"] = $name . " (Copy $i)";
-
-					$newid = $item->add($values); // copy and save the (new) id
-					if ($newid) { 
-						$item->link($newid, $values["graph"], " "); // link the new diagram with graph elements
-						$success[] = $key;
-					} else {
-						$failure[] = $key;
-					}
-				  }
-				  if ($success) {
-				    $ma->itemDone('PluginArchimapGraph', $key, MassiveAction::ACTION_OK);
-				  }
-				  if ($failure) {
-					$ma->itemDone('PluginArchimapGraph', $key, MassiveAction::ACTION_KO);
-				  }
+                  $success = false;
+                  $failure = false;
+                  for ($i = 1 ; $i <= $repeat ; $i++) {
+                     $values["name"] = $name . " (Copy $i)";
+                     // the copy is created in the entity of the original: the user must be allowed to create there
+                     if (!$item->can(-1, CREATE, $values)) {
+                        $failure = true;
+                        continue;
+                     }
+                     $newid = $item->add($values); // copy and save the (new) id
+                     if ($newid) {
+                        $item->link($newid, $values["graph"], " "); // link the new diagram with graph elements
+                        $success = true;
+                     } else {
+                        $failure = true;
+                     }
+                  }
+                  $ma->itemDone('PluginArchimapGraph', $key, $failure && !$success ? MassiveAction::ACTION_KO : MassiveAction::ACTION_OK);
                }
             }
             return;
-
       }
       parent::processMassiveActionsForOneItemtype($ma, $item, $ids);
    }
+
    /**
     * Reads the "autocompleteobject"/"glpi_id" pairs of an (encoded) diagram.
     *

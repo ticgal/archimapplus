@@ -147,39 +147,29 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
    }
 
    function getFromDBbyGraphsAndItem($plugin_archimap_graphs_id,$items_id,$itemtype) {
-      global $DB;
-
-      $query = "SELECT * FROM `".$this->getTable()."` " .
-         "WHERE `plugin_archimap_graphs_id` = '" . $plugin_archimap_graphs_id . "'
-         AND `itemtype` = '" . $items_id . "'
-         AND `items_id` = '" . $itemtype . "'";
-      if ($result = $DB->doQuery($query)) {
-         if ($DB->numrows($result) != 1) {
-            return false;
-         }
-         $this->fields = $DB->fetchAssoc($result);
-         if (is_array($this->fields) && count($this->fields)) {
-            return true;
-         } else {
-            return false;
-         }
-      }
-      return false;
+      return $this->getFromDBByCrit([
+         'plugin_archimap_graphs_id' => (int) $plugin_archimap_graphs_id,
+         'itemtype'                  => (string) $itemtype,
+         'items_id'                  => (int) $items_id,
+      ]);
    }
 
    function addItem($values) {
-
       $this->add(array('plugin_archimap_graphs_id'=>$values["plugin_archimap_graphs_id"],
                         'items_id'=>$values["items_id"],
                         'itemtype'=>$values["itemtype"]));
-
    }
 
+   /**
+    * Removes the association between a diagram and an item.
+    *
+    * @return bool
+    */
    function deleteItemByGraphsAndItem($plugin_archimap_graphs_id,$items_id,$itemtype) {
-
       if ($this->getFromDBbyGraphsAndItem($plugin_archimap_graphs_id,$items_id,$itemtype)) {
-         $this->delete(array('id'=>$this->fields["id"]));
+         return (bool) $this->delete(array('id'=>$this->fields["id"]));
       }
+      return false;
    }
 
    /**

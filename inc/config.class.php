@@ -32,6 +32,13 @@ class PluginArchimapConfig extends CommonDBTM {
 
    public bool $dohistory = true;
    public static string $rightname = "plugin_archimap_configuration";
+
+   /**
+    * Editing the plugin configuration requires a recent re-authentication, like the core Config.
+    */
+   protected static function itemTypeRequiresReauthentication(): bool {
+      return true;
+   }
    protected bool $usenotepad         = true;
    
    static function getTypeName($nb=0) {
@@ -172,7 +179,7 @@ class PluginArchimapConfig extends CommonDBTM {
 
       if ($_SESSION['glpiactiveprofile']['interface'] == 'central') {
          if ($isadmin) {
-            $actions['PluginArchimapGraph'.MassiveAction::CLASS_ACTION_SEPARATOR.'duplicate'] = _x('button', 'Duplicate');
+            $actions['PluginArchimapConfig'.MassiveAction::CLASS_ACTION_SEPARATOR.'duplicate'] = _x('button', 'Duplicate');
 
          }
       }
@@ -209,45 +216,35 @@ class PluginArchimapConfig extends CommonDBTM {
    **/
    static function processMassiveActionsForOneItemtype(MassiveAction $ma, CommonDBTM $item,
                                                        array $ids) {
-      global $DB;
-      
-      $graph_item = new PluginArchimapGraph_Item();
-      
       switch ($ma->getAction()) {
-
-            case "duplicate" :
+         case "duplicate" :
             $input = $ma->getInput();
             if ($item->getType() == 'PluginArchimapConfig') {
-            foreach ($ids as $id) {
-				  $success = [];
-				  $failure = [];
-                  $item->getFromDB($id);
-				  $values = $item->fields;
-				  $key = $values["key"];
-
+               $repeat = max(1, min(20, (int) ($input['repeat'] ?? 1)));
+               foreach ($ids as $id) {
+                  if (!$item->can($id, READ)) {
+                     $ma->itemDone('PluginArchimapConfig', $id, MassiveAction::ACTION_NORIGHT);
+                     continue;
+                  }
+                  $values = $item->fields;
+                  $key    = $values["key"];
                   unset($values["id"]);
-				  for ($i = 1 ; $i <= $input['repeat'] ; $i++) {
-					$values["key"] = $key . " (Copy $i)";
-
-					if ($item->add($values)) {
-						$success[] = $id;
-					} else {
-						$failure[] = $id;
-					}
-				  }
-				  if ($success) {
-				    $ma->itemDone('PluginArchimapConfig', $id, MassiveAction::ACTION_OK);
-				  }
-				  if ($failure) {
-					$ma->itemDone('PluginArchimapConfig', $id, MassiveAction::ACTION_KO);
-				  }
+                  $success = false;
+                  $failure = false;
+                  for ($i = 1 ; $i <= $repeat ; $i++) {
+                     $values["key"] = $key . " (Copy $i)";
+                     if ($item->can(-1, CREATE, $values) && $item->add($values)) {
+                        $success = true;
+                     } else {
+                        $failure = true;
+                     }
+                  }
+                  $ma->itemDone('PluginArchimapConfig', $id, $failure && !$success ? MassiveAction::ACTION_KO : MassiveAction::ACTION_OK);
                }
             }
             return;
-
       }
       parent::processMassiveActionsForOneItemtype($ma, $item, $ids);
    }
 }
-
 ?>

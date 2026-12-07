@@ -45,13 +45,14 @@ class PluginArchimapGraphtype extends CommonDropdown {
       if ($ID>0) {
          // Not already transfer
          // Search init item
-         $query = "SELECT *
-                   FROM `glpi_plugin_archimap_graphtypes`
-                   WHERE `id` = '$ID'";
+         $result = $DB->request([
+            'FROM'  => 'glpi_plugin_archimap_graphtypes',
+            'WHERE' => ['id' => (int) $ID]
+         ]);
 
-         if ($result=$DB->doQuery($query)) {
-            if ($DB->numrows($result)) {
-               $data = $DB->fetchAssoc($result);
+         if (count($result)) {
+            {
+               $data = $result->current();
                $input['name'] = $data['name'];
                $input['entities_id']  = $entity;
                $temp = new self();
