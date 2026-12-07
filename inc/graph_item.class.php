@@ -45,9 +45,9 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
    /*static function getTypeName($nb=0) {
 
       if ($nb > 1) {
-         return _n('Graph item', 'Graphs items', 2, 'archimap');
+         return _n('Graph item', 'Graphs items', 2, 'archimapplus');
       }
-      return _n('Graph item', 'Graphs items', 1, 'archimap');
+      return _n('Graph item', 'Graphs items', 1, 'archimapplus');
    }*/
 
    /**
@@ -466,7 +466,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
 
             echo "</td><td class='center' width='20%'>";
             echo "<input type='submit' name='additem' value=\"".
-                     _sx('button', 'Associate a graph', 'archimap')."\" class='submit'>";
+                     _sx('button', 'Associate a graph', 'archimapplus')."\" class='submit'>";
             echo "</td>";
             echo "</tr>";
             echo "</table>";
@@ -494,8 +494,8 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
       }
 //      echo "<th>".PluginArchimapGraphState::getTypeName(1)."</th>";
       echo "<th>".PluginArchimapGraphType::getTypeName(1)."</th>";
-      echo "<th>".__('Graph Owner', 'archimap')."</th>";
-      echo "<th>".__('Graph Maintainer', 'archimap')."</th>";
+      echo "<th>".__('Graph Owner', 'archimapplus')."</th>";
+      echo "<th>".__('Graph Maintainer', 'archimapplus')."</th>";
       echo "</tr>";
       $used = [];
 

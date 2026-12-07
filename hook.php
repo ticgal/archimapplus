@@ -371,7 +371,7 @@ function plugin_archimapplus_getAddSearchOptions($itemtype) {
          $sopt[2414]['linkfield']     = 'items_id';
          $sopt[2414]['datatype']      = 'itemlink';
          $sopt[2414]['massiveaction'] = false;
-         $sopt[2414]['name']          = __('Graph', 'archimap')." - ".
+         $sopt[2414]['name']          = __('Graph', 'archimapplus')." - ".
                                         __('Name');
       }
    }
@@ -469,7 +469,7 @@ function plugin_archimapplus_MassiveActions($type) {
     if ($plugin->isActivated('archimapplus')) {
         if (in_array($type,PluginArchimapGraph::getTypes(true))) {
             return ['PluginArchimapGraph'.MassiveAction::CLASS_ACTION_SEPARATOR.'plugin_archimap_add_item' =>
-                                                              __('Associate to the diagram', 'archimap')];
+                                                              __('Associate to the diagram', 'archimapplus')];
         }
     }
     return [];

@@ -80,7 +80,7 @@ class PluginArchimapGraph extends CommonDBTM {
 
    static function getTypeName($nb=0) {
 
-      return _n('Diagram', 'Diagrams', $nb, 'archimap');
+      return _n('Diagram', 'Diagrams', $nb, 'archimapplus');
    }
 
    static function getFormURL($full = true) {
@@ -186,7 +186,7 @@ class PluginArchimapGraph extends CommonDBTM {
          'table'     => 'glpi_users',
          'field'     => 'name',
          'linkfield' => 'users_id',
-         'name'      => __('Graph Maintainer','archimap'),
+         'name'      => __('Graph Maintainer','archimapplus'),
          'datatype'  => 'dropdown',
          'right'     => 'interface'
       ];
@@ -196,7 +196,7 @@ class PluginArchimapGraph extends CommonDBTM {
          'table'     => 'glpi_groups',
          'field'     => 'name',
          'linkfield' => 'groups_id',
-         'name'      => __('Graph Owner','archimap'),
+         'name'      => __('Graph Owner','archimapplus'),
          'condition' => '`is_assign`',
          'datatype'  => 'dropdown'
       ];
@@ -298,7 +298,7 @@ class PluginArchimapGraph extends CommonDBTM {
 	  
       echo "<tr class='tab_bg_1'>";
       //short description of diagrams
-      echo "<td>".__('Short description', 'archimap')."</td>";
+      echo "<td>".__('Short description', 'archimapplus')."</td>";
       echo "<td colspan='3'>";
       echo Html::input('shortdescription',['value' => $this->fields['shortdescription'], 'id' => "shortdescription" , 'maxlength' => 100, 'option' => 'style="width:100%"']);
       echo "</td>";
@@ -306,7 +306,7 @@ class PluginArchimapGraph extends CommonDBTM {
 	  
       echo "<tr class='tab_bg_1'>";
       //data owner
-      echo "<td>".__('Graph Owner', 'archimap')."</td><td>";
+      echo "<td>".__('Graph Owner', 'archimapplus')."</td><td>";
       Group::dropdown(['name'      => 'groups_id', 
                         'value'     => $this->fields['groups_id'], 
                         'entity'    => $this->fields['entities_id'], 
@@ -314,7 +314,7 @@ class PluginArchimapGraph extends CommonDBTM {
                         ]);
       echo "</td>";
       //technical maintainer
-      echo "<td>".__('Graph Maintainer', 'archimap')."</td><td>";
+      echo "<td>".__('Graph Maintainer', 'archimapplus')."</td><td>";
       User::dropdown(['name' => "users_id", 'value' => $this->fields["users_id"], 'entity' => $this->fields["entities_id"], 'right' => 'interface']);
       echo "</td>";
       echo "</tr>";
@@ -478,7 +478,7 @@ class PluginArchimapGraph extends CommonDBTM {
       if ($withtemplate!=2) echo "<form method='post' action=\"".Plugin::getPhpDir("archimapplus")."/front/graph.form.php\">";
 
       echo "<div align='center'><table class='tab_cadre_fixe'>";
-      echo "<tr><th colspan='".(4+$colsup)."'>"._n('Graph associated', 'Graphs associated', 2, 'archimap')."</th></tr>";
+      echo "<tr><th colspan='".(4+$colsup)."'>"._n('Graph associated', 'Graphs associated', 2, 'archimapplus')."</th></tr>";
       echo "<tr><th>".__('Name')."</th>";
       if (Session::isMultiEntitiesMode())
          echo "<th>".__('Entity')."</th>";

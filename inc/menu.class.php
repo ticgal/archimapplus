@@ -28,7 +28,7 @@ class PluginArchimapMenu extends CommonGLPI {
    public static string $rightname = 'plugin_archimap';
 
    static function getMenuName() {
-      return _n('Diagram', 'Diagrams', 2, 'archimap');
+      return _n('Diagram', 'Diagrams', 2, 'archimapplus');
    }
 
    static function getMenuContent() {

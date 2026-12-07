@@ -142,12 +142,12 @@ class PluginArchimapProfile extends Profile {
    static function getAllRights($all = false) {
       $rights = [
           ['itemtype'  => 'PluginArchimapGraph',
-                'label'     => _n('Diagram', 'Diagrams', 2, 'archimap'),
+                'label'     => _n('Diagram', 'Diagrams', 2, 'archimapplus'),
                 'field'     => 'plugin_archimap'
           ],
           ['rights'    => [READ => __('Read'), CREATE => __('Create'), UPDATE => __('Update'), DELETE => __('Put in trashbin'), PURGE => __('Delete permanently')],
                 'itemtype'  => 'PluginArchimapConfig',
-                'label'     => __('Configuration', 'archimap'),
+                'label'     => __('Configuration', 'archimapplus'),
                 'field'     => 'plugin_archimap_configuration']
       ];
 

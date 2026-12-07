@@ -183,3 +183,21 @@ msgstr ""
 #: inc/config.class.php:133
 msgid "Value"
 msgstr ""
+
+#: inc/graph.class.php:219
+#: inc/graph_item.class.php:88
+msgid "Associated item"
+msgstr ""
+
+#: inc/configmenu.class.php:31
+msgid "Diagram Configuration"
+msgstr ""
+
+#: hook.php:374
+msgid "Graph"
+msgstr ""
+
+#: inc/graph_item.class.php:48
+#: inc/graph_item.class.php:50
+msgid "Graph item"
+msgstr ""

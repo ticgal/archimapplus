@@ -38,7 +38,7 @@ class PluginArchimapDiagram extends CommonDBChild {
 
    static function getTypeName($nb=0) {
 
-      return _n('Drawing Pane','Drawing Pane',$nb, 'archimap');
+      return _n('Drawing Pane','Drawing Pane',$nb, 'archimapplus');
    }
 
    function getTabNameForItem(CommonGLPI $item, $withtemplate=0) {
@@ -124,7 +124,7 @@ class PluginArchimapDiagram extends CommonDBChild {
 		echo "<link rel=\"stylesheet\" type=\"text/css\" href=\"../public/drawio/src/main/webapp/styles/grapheditor.css?v=".PLUGIN_ARCHIMAP_VERSION."\">\n";
 
 		echo "<script type=\"text/javascript\" src=\"../public/grapheditorhead.js?v=".PLUGIN_ARCHIMAP_VERSION."\"></script>\n";
-		echo "<div><p>Please ensure JavaScript is enabled.</p><button type=\"button\" onclick=\"hideGlpi();showDrawio()\">".__('Load diagram', 'archimap')."</button></div>\n";
+		echo "<div><p>Please ensure JavaScript is enabled.</p><button type=\"button\" onclick=\"hideGlpi();showDrawio()\">".__('Load diagram', 'archimapplus')."</button></div>\n";
 //		echo "<script type=\"text/javascript\" src=\"../drawio/src/main/webapp/js/log4javascript/log4javascript.js\"></script>\n";
 		echo "<script type=\"text/javascript\" src=\"../public/drawio-integration/diagram-editor.js?v=".PLUGIN_ARCHIMAP_VERSION."\"></script>\n";
 		echo "<script type=\"text/javascript\" src=\"../public/grapheditorbody.js?v=".PLUGIN_ARCHIMAP_VERSION."\"></script>\n";

@@ -36,7 +36,7 @@ class PluginArchimapConfig extends CommonDBTM {
    
    static function getTypeName($nb=0) {
 
-      return __('Diagrams configuration', "archimap");
+      return __('Diagrams configuration', "archimapplus");
    }
 
    static function getFormURL($full = true) {
@@ -149,7 +149,7 @@ class PluginArchimapConfig extends CommonDBTM {
 	  
       echo "<tr class='tab_bg_1'>";
       //short description of diagrams
-      echo "<td>".__('Value', 'archimap')."</td>";
+      echo "<td>".__('Value', 'archimapplus')."</td>";
       echo "<td colspan='3'>";
       echo "<textarea cols='100' rows='1' name='value'>".$this->fields["value"]."</textarea>";
       echo "</td>";
