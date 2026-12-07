@@ -507,8 +507,9 @@ DiagramEditor.prototype.getTitle = function()
 {
 // Changed EFE 200200507
 //	return this.title;
-	return document.getElementsByName("name")[0];
-;
+	// The editor writes this value as text in its toolbar: return the field value, not the element
+	var nameField = document.getElementsByName("name")[0];
+	return nameField ? nameField.value : this.title;
 };
 
 /**
