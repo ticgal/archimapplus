@@ -19,3 +19,6 @@
 - The diagram editor endpoints now require the plugin rights and only run validated queries on allowed tables.
 - The diagram editor can no longer save images outside its images folder or list other folders.
 - The link and unlink diagram endpoints now require POST and the update right on the diagram.
+- Names, serial numbers, comments and configuration values are now escaped when displayed.
+- The diagram editor no longer sends the user's API token to the browser.
+- The "Associated items" tab no longer fails when a diagram is linked to an entity.

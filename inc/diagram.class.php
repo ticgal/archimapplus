@@ -86,23 +86,6 @@ class PluginArchimapDiagram extends CommonDBChild {
 		echo Html::input("name",['value' => $ID->fields['name'], 'id' => "name", 'size' => "50", 'type' => "hidden"]);
 		echo Html::input("graph",['value' => $ID->fields['graph'], 'id' => "graph", 'size' => "100", 'type' => "hidden"]);
 //      echo "</td></tr>";
-//		get app_token
-		$query = "SELECT `value` FROM glpi_plugin_archimap_configs WHERE `type` = 'APP_TOKEN' LIMIT 1";
-		if ($result=$DB->doQuery($query)) {
-			if ($DB->numrows($result)>0)
-			{	while ($data=$DB->fetchAssoc($result)) {
-					$app_token=$data['value'];
-				}
-			}
-			else {
-				die("<div><p>No data found when getting APP_TOKEN in plugin configuration.</p></div>\n");
-				$app_token="";
-			}
-		}
-		else {
-			die("<div><p>SQL error when getting APP_TOKEN in plugin configuration.</p></div>\n");
-			$app_token="";
-		}
 //		get list of file names in drawio-integration/libraries to upload custom libraries
 		$customlibs = [];
 		$customlibslist = glob(Plugin::getPhpDir("archimapplus").'/public/drawio-integration/libraries/*.xml');
@@ -116,8 +99,11 @@ class PluginArchimapDiagram extends CommonDBChild {
 //		echo "<script type=\"text/javascript\">$('*[class^=\"ge\"]').css('display', 'inherit');</script>\n";
 //		create a "user" javascript object for passing GLPI user name, role and language
 		echo "<script>if (typeof module === 'object') {window.module = module; module = undefined;}</script>\n"; // to solve error message "jQuery is not defined" (cfr https://stackoverflow.com/questions/45741173/jquery-is-not-defined-within-jquery-ui)
-		echo "<script type=\"text/javascript\">window.plugin_rootdir = '".Plugin::getPhpDir("archimapplus")."';</script>\n"; // plugin's root dir
-		echo "<script type=\"text/javascript\">var user = {}; user.name = '".$_SESSION['glpiname']."'; user.role = '".$_SESSION['glpiactiveprofile']['name']."'; user.language = '".$_SESSION['glpilanguage']."'; user.user_token = '".User::getToken($_SESSION['glpiID'], 'api_token')."'; user.app_token = '".$app_token."';</script>\n"; // get active profile name (e.g "super-admin", ...)
+		$json_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+		echo "<script type=\"text/javascript\">window.plugin_rootdir = ".json_encode(Plugin::getPhpDir("archimapplus"), $json_flags).";</script>\n"; // plugin's root dir
+		// "user" javascript object: name, role (active profile) and language. No API token is sent to the browser.
+		$user = ['name' => $_SESSION['glpiname'] ?? '', 'role' => $_SESSION['glpiactiveprofile']['name'] ?? '', 'language' => $_SESSION['glpilanguage'] ?? ''];
+		echo "<script type=\"text/javascript\">var user = ".json_encode($user, $json_flags).";</script>\n";
 //		create a "customlibs" javascript object for passing an array of custom libraries
 		echo "<script type=\"text/javascript\">var customlibs = ".json_encode($customlibs).";</script>\n"; // get list of file names in drawio-integration/libraries to upload custom libraries
 		echo "<div class=\"geEditor\" style=\"position:relative;width:100%;overflow;cursor:default;margin-left:auto;margin-right:auto;\">\n";

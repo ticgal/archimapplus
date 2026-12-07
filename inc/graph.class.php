@@ -492,20 +492,20 @@ class PluginArchimapGraph extends CommonDBTM {
 
          echo "<tr class='tab_bg_1".($data["is_deleted"]=='1'?"_2":"")."'>";
          if ($withtemplate!=3 && $canread && (in_array($data['entities_id'],$_SESSION['glpiactiveentities']) || $data["is_recursive"])) {
-            echo "<td class='center'><a href='".Plugin::getPhpDir("archimapplus")."/front/graph.form.php?id=".$data["id"]."'>".$data["name"];
+            echo "<td class='center'><a href='".Plugin::getPhpDir("archimapplus")."/front/graph.form.php?id=".(int)$data["id"]."'>".htmlescape($data["name"]);
          if ($_SESSION["glpiis_ids_visible"]) echo " (".$data["id"].")";
             echo "</a></td>";
          } else {
-            echo "<td class='center'>".$data["name"];
+            echo "<td class='center'>".htmlescape($data["name"]);
             if ($_SESSION["glpiis_ids_visible"]) echo " (".$data["id"].")";
             echo "</td>";
          }
          echo "</a></td>";
          if (Session::isMultiEntitiesMode())
-            echo "<td class='center'>".Dropdown::getDropdownName("glpi_entities",$data['entities_id'])."</td>";
-         echo "<td>".Dropdown::getDropdownName("glpi_plugin_archimap_graphtypes",$data["plugin_archimap_graphtypes_id"])."</td>";
-         echo "<td>".Dropdown::getDropdownName("glpi_plugin_archimap_servertypes",$data["plugin_archimap_servertypes_id"])."</td>";
-         echo "<td>".$data["comment"]."</td></tr>";
+            echo "<td class='center'>".htmlescape(Dropdown::getDropdownName("glpi_entities",$data['entities_id']))."</td>";
+         echo "<td>".htmlescape(Dropdown::getDropdownName("glpi_plugin_archimap_graphtypes",$data["plugin_archimap_graphtypes_id"]))."</td>";
+         echo "<td>".htmlescape(Dropdown::getDropdownName("glpi_plugin_archimap_servertypes",$data["plugin_archimap_servertypes_id"]))."</td>";
+         echo "<td>".htmlescape($data["comment"])."</td></tr>";
       }
       echo "</table></div>";
       Html::closeForm();

@@ -2480,10 +2480,17 @@ mxCellEditor.prototype.installListeners = function(elt)
 												if (customproperty.search(/autocomplete.*/) == -1) // skip 'autocomplete' properties
 												{
 													var regexpr = new RegExp(customproperty,"g");
-													expression = expression.replace(regexpr,"'"+customproperties[customproperty]+"'");
+													// the value is inserted as a properly escaped string literal: a value coming from the database
+													// (an item name for instance) must never be able to close the literal and run code
+													expression = expression.replace(regexpr, function() { return JSON.stringify(String(customproperties[customproperty])); });
 												}
 											}
 											link += eval(expression); // add the result to the element's link
+											// only web links and relative links are accepted (no "javascript:" nor "data:" URL)
+											if (!/^(https?:\/\/|\/|\.\/|#|$)/i.test(link))
+											{
+												link = '';
+											}
 											thisCell.customproperties['autocompleteaddedlink'] = link;
 											thisGraph.setLinkForCell(thisCell, link);
 										}
@@ -2497,8 +2504,9 @@ mxCellEditor.prototype.installListeners = function(elt)
 					}
 				})
 				.data( "ui-autocomplete" )._renderItem = function( ul, item ) {
+					// the label comes from the database: it is inserted as text, never as HTML
 					return $( "<li>" )
-					.append( "<a>" + item.archimap_lookup + item.label + "</a>" )
+					.append( $( "<a>" ).text( String(item.archimap_lookup) + String(item.label) ) )
 					.appendTo( ul );
 				};
 			}
@@ -2908,11 +2916,11 @@ PropertiesPanel.prototype.addProperties = function(div)
 				left.style.padding = '0px';
 				left.style.width = '50%';
 				left.setAttribute('valign', 'top');
-				left.innerHTML = i;
+				left.textContent = i;
 	
 				var right = left.cloneNode(true);
 				right.style.paddingLeft = '8px';
-				right.innerHTML = ': '+cell.customproperties[i];
+				right.textContent = ': '+cell.customproperties[i];
 				row.appendChild(left);
 				row.appendChild(right);
 				tbody.appendChild(row);

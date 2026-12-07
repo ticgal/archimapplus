@@ -289,9 +289,9 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
 
             $query = "SELECT `".$itemTable."`.*,
                              `glpi_plugin_archimap_graphs_items`.`id` AS items_id,
-                             `glpi_entities`.`id` AS entity "
+                             `glpi_entities_link`.`id` AS entity "
                ." FROM `glpi_plugin_archimap_graphs_items`, `".$itemTable
-               ."` LEFT JOIN `glpi_entities` ON (`glpi_entities`.`id` = `".$itemTable."`.`entities_id`) "
+               ."` LEFT JOIN `glpi_entities` AS `glpi_entities_link` ON (`glpi_entities_link`.`id` = `".$itemTable."`.`entities_id`) "
                ." WHERE `".$itemTable."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
                 AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemType'
                 AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '$instID' "
@@ -300,7 +300,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
             if ($item->maybeTemplate()) {
                $query.=" AND `".$itemTable."`.`is_template` = '0'";
             }
-            $query.=" ORDER BY `glpi_entities`.`completename`, `".$itemTable."`.`$column`";
+            $query.=" ORDER BY `glpi_entities_link`.`completename`, `".$itemTable."`.`$column`";
 
             if ($result_linked=$DB->doQuery($query)) {
                if ($DB->numrows($result_linked)) {
@@ -320,7 +320,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
 
                      $link=Toolbox::getItemTypeFormURL($itemType);
                      $name= "<a href=\"".$link."?id=".$data["id"]."\">"
-                        .$data["name"]."$ID</a>";
+                        .htmlescape($data["name"].$ID)."</a>";
 
                      echo "<tr class='tab_bg_1'>";
 
@@ -335,10 +335,10 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                         ">".$name."</td>";
 
                      if (Session::isMultiEntitiesMode())
-                        echo "<td class='center'>".Dropdown::getDropdownName("glpi_entities",$data['entity'])."</td>";
+                        echo "<td class='center'>".htmlescape(Dropdown::getDropdownName("glpi_entities",$data['entity']))."</td>";
 
-                     echo "<td class='center'>".(isset($data["serial"])? "".$data["serial"]."" :"-")."</td>";
-                     echo "<td class='center'>".(isset($data["otherserial"])? "".$data["otherserial"]."" :"-")."</td>";
+                     echo "<td class='center'>".(isset($data["serial"])? htmlescape($data["serial"]) :"-")."</td>";
+                     echo "<td class='center'>".(isset($data["otherserial"])? htmlescape($data["otherserial"]) :"-")."</td>";
 
                      echo "</tr>";
                   }
@@ -529,15 +529,15 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
             }
             echo "<td class='center'>$link</td>";
             if (Session::isMultiEntitiesMode()) {
-               echo "<td class='center'>".Dropdown::getDropdownName("glpi_entities", $data['entities_id']).
+               echo "<td class='center'>".htmlescape(Dropdown::getDropdownName("glpi_entities", $data['entities_id'])).
                     "</td>";
             }
 //            echo "<td>".Dropdown::getDropdownName("glpi_plugin_archimap_graphstates",$data["plugin_archimap_graphstates_id"])."</td>";
-            echo "<td>".Dropdown::getDropdownName("glpi_plugin_archimap_graphtypes",$data["plugin_archimap_graphtypes_id"])."</td>";
-            echo "<td>".Dropdown::getDropdownName("glpi_groups",$data["groups_id"])."</td>";
+            echo "<td>".htmlescape(Dropdown::getDropdownName("glpi_plugin_archimap_graphtypes",$data["plugin_archimap_graphtypes_id"]))."</td>";
+            echo "<td>".htmlescape(Dropdown::getDropdownName("glpi_groups",$data["groups_id"]))."</td>";
             echo "<td>";
             echo "<a href=\"".$CFG_GLPI["root_doc"]."/front/group.form.php?id=".$data["groups_id"]."\">";
-            echo Dropdown::getDropdownName("glpi_users",$data["users_id"]);
+            echo htmlescape(Dropdown::getDropdownName("glpi_users",$data["users_id"]));
             if ($_SESSION["glpiis_ids_visible"] == 1 )
                echo " (".$data["users_id"].")";
             echo "</a></td>";

@@ -211,18 +211,26 @@ function plugin_archimapplus_AssignToTicketDropdown($data) {
                                     $params);
 
    } else if ($data['itemtype'] == 'PluginArchimapGraph_Item') {
+      // only the diagrams of the active entities, and only items the user is allowed to see
       $sql = "SELECT `glpi_plugin_archimap_graphs`.`name`, "
               . "    `items_id`, `itemtype`, `glpi_plugin_archimap_graphs_items`.`id` "
               . " FROM `glpi_plugin_archimap_graphs_items`"
-              . " LEFT JOIN `glpi_plugin_archimap_graphs`"
-              . "    ON `plugin_archimap_graphs_id` = `glpi_plugin_archimap_graphs`.`id`";
-
+              . " INNER JOIN `glpi_plugin_archimap_graphs`"
+              . "    ON `plugin_archimap_graphs_id` = `glpi_plugin_archimap_graphs`.`id`"
+              . " WHERE `glpi_plugin_archimap_graphs`.`is_deleted` = 0 "
+              . PluginArchimapGraph::getEntitiesRestrictSQL('AND', 'glpi_plugin_archimap_graphs', '', true);
       $result = $DB->doQuery($sql);
       $elements = [];
+      $types = PluginArchimapGraph::getTypes(true);
       while ($res = $DB->fetch_array($result)) {
          $itemtype = $res['itemtype'];
+         if (!in_array($itemtype, $types, true) || !class_exists($itemtype)) {
+            continue;
+         }
          $item = new $itemtype;
-         $item->getFromDB($res['items_id']);
+         if (!$item->getFromDB($res['items_id']) || !$item->canViewItem()) {
+            continue;
+         }
          $elements[$res['name']][$res['id']] = $item->getName();
       }
       Dropdown::showFromArray('items_id', $elements, []);
@@ -251,26 +259,26 @@ function plugin_archimapplus_AssignToTicketDisplay($data) {
               $iteminv->getTypeName();
       echo "<td class='center top' rowspan='1'>".$typename."</td>";
       echo "<td class='center'>";
-      echo "<i>".Dropdown::getDropdownName("glpi_entities", $paGraph->fields['entities_id'])."</i>";
+      echo "<i>".htmlescape(Dropdown::getDropdownName("glpi_entities", $paGraph->fields['entities_id']))."</i>";
       echo "<br/>";
-      echo Dropdown::getDropdownName("glpi_entities", $iteminv->fields['entities_id']);
+      echo htmlescape(Dropdown::getDropdownName("glpi_entities", $iteminv->fields['entities_id']));
       echo "</td>";
 
       $linkGraph     = Toolbox::getItemTypeFormURL('PluginArchimapGraph');
       $namelinkGraph = "<a href=\"".$linkGraph."?id=".
-              $paGraph->fields['id']."\">".$paGraph->getName()."</a>";
+              (int) $paGraph->fields['id']."\">".htmlescape($paGraph->getName())."</a>";
       $link     = Toolbox::getItemTypeFormURL($data['data']['itemtype']);
-      $namelink = "<a href=\"".$link."?id=".$data['data']['items_id']."\">".$iteminv->getName()."</a>";
+      $namelink = "<a href=\"".$link."?id=".(int) $data['data']['items_id']."\">".htmlescape($iteminv->getName())."</a>";
       echo "<td class='center".
                (isset($iteminv->fields['is_deleted']) && $iteminv->fields['is_deleted'] ? " tab_bg_2_2'" : "'");
       echo "><i>".$namelinkGraph."</i><br/>".$namelink;
       echo "</td>";
-      echo "<td class='center'><i>".(isset($paGraph->fields["serial"])? "".$paGraph->fields["serial"]."" :"-").
-              "</i><br/>".(isset($iteminv->fields["serial"])? "".$iteminv->fields["serial"]."" :"-").
+      echo "<td class='center'><i>".(isset($paGraph->fields["serial"])? htmlescape($paGraph->fields["serial"]) :"-").
+              "</i><br/>".(isset($iteminv->fields["serial"])? htmlescape($iteminv->fields["serial"]) :"-").
            "</td>";
       echo "<td class='center'>".
-             "<i>".(isset($iteminv->fields["otherserial"])? "".$iteminv->fields["otherserial"]."" :"-")."</i><br/>".
-             (isset($iteminv->fields["otherserial"])? "".$iteminv->fields["otherserial"]."" :"-")."</td>";
+             "<i>".(isset($iteminv->fields["otherserial"])? htmlescape($iteminv->fields["otherserial"]) :"-")."</i><br/>".
+             (isset($iteminv->fields["otherserial"])? htmlescape($iteminv->fields["otherserial"]) :"-")."</td>";
       echo "</tr>";
       return false;
    }
@@ -409,9 +417,9 @@ function plugin_archimapplus_giveItem($type,$ID,$data,$num) {
                if ($item->canView()) {
                   $table_item = getTableForItemType($itemtype);
 
-                  $query = "SELECT `".$table_item."`.*, `glpi_plugin_archimap_graphs_items`.`id` AS items_id, `glpi_entities`.`id` AS entity "
+                  $query = "SELECT `".$table_item."`.*, `glpi_plugin_archimap_graphs_items`.`id` AS items_id, `glpi_entities_link`.`id` AS entity "
                   ." FROM `glpi_plugin_archimap_graphs_items`, `".$table_item
-                  ."` LEFT JOIN `glpi_entities` ON (`glpi_entities`.`id` = `".$table_item."`.`entities_id`) "
+                  ."` LEFT JOIN `glpi_entities` AS `glpi_entities_link` ON (`glpi_entities_link`.`id` = `".$table_item."`.`entities_id`) "
                   ." WHERE `".$table_item."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
                   AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemtype'
                   AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '".$graphs."' "
@@ -420,7 +428,7 @@ function plugin_archimapplus_giveItem($type,$ID,$data,$num) {
                   if ($item->maybeTemplate()) {
                      $query.=" AND `".$table_item."`.`is_template` = '0'";
                   }
-                  $query.=" ORDER BY `glpi_entities`.`completename`, `".$table_item."`.`$column`";
+                  $query.=" ORDER BY `glpi_entities_link`.`completename`, `".$table_item."`.`$column`";
 
                   if ($result_linked = $DB->doQuery($query))
                      if ($DB->numrows($result_linked)) {

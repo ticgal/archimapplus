@@ -151,7 +151,7 @@ class PluginArchimapConfig extends CommonDBTM {
       //short description of diagrams
       echo "<td>".__('Value', 'archimapplus')."</td>";
       echo "<td colspan='3'>";
-      echo "<textarea cols='100' rows='1' name='value'>".$this->fields["value"]."</textarea>";
+      echo "<textarea cols='100' rows='1' name='value'>".htmlescape($this->fields["value"])."</textarea>";
       echo "</td>";
 	  echo "</tr>";
 	  
