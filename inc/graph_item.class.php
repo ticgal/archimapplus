@@ -39,7 +39,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
    static public $items_id_2 = 'items_id';
    static public $take_entity_2 = true ;
    
-   static $rightname = "plugin_archimap";
+   public static string $rightname = "plugin_archimap";
 
    
    /*static function getTypeName($nb=0) {

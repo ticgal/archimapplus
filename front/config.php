@@ -35,7 +35,7 @@ $config = new PluginArchimapConfig();
 if ($config->canView() || Session::haveRight("config", UPDATE)) {
    Search::show('PluginArchimapConfig');
 } else {
-   Html::displayRightError();
+   throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::footer();

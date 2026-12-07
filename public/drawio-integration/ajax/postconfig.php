@@ -45,7 +45,7 @@ foreach($keys as $key => $typevalue) {
 //Toolbox::logInFile("postconfig", "postconfig ".$query."\n");
 //var_dump($query);
     $result=$DB->doQuery($query);
-    $datas[$key] = $DB->affectedRows();
+    $datas[$key] = $DB->getAffectedRows();
     if ($type == 'STYLE') $nbstyles++;
 }
 //var_dump($datas);

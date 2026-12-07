@@ -25,7 +25,7 @@
  */
  
 class PluginArchimapMenu extends CommonGLPI {
-   static $rightname = 'plugin_archimap';
+   public static string $rightname = 'plugin_archimap';
 
    static function getMenuName() {
       return _n('Diagram', 'Diagrams', 2, 'archimap');
@@ -36,10 +36,7 @@ class PluginArchimapMenu extends CommonGLPI {
 
       $menu                                           = [];
       $menu['title']                                  = self::getMenuName();
-      if (version_compare(GLPI_VERSION,'10.0.99','le')) 
-         $menu['page']                                   = "/".Plugin::getWebDir('archimapplus', false)."/front/graph.php";
-      else
-         $menu['page']                                   = "/plugins/archimapplus/front/graph.php";
+      $menu['page']                                   = "/plugins/archimapplus/front/graph.php";
       $menu['links']['search']                        = PluginArchimapGraph::getSearchURL(false);
       if (PluginArchimapGraph::canCreate()) {
          $menu['links']['add']                        = PluginArchimapGraph::getFormURL(false);

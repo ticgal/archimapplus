@@ -30,7 +30,7 @@ if (!defined('GLPI_ROOT')) {
 
 class PluginArchimapProfile extends Profile {
 
-   static $rightname = "profile";
+   public static string $rightname = "profile";
 
    function getTabNameForItem(CommonGLPI $item, $withtemplate=0) {
 

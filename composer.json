@@ -3,7 +3,10 @@
         "phpunit/phpunit": "^9.5"
     },
     "require": {
-        "behat/mink":                   "~1.5",
-        "behat/mink-selenium2-driver":  "~1.1"
+        "behat/mink": "~1.5",
+        "behat/mink-selenium2-driver": "~1.1"
+    },
+    "config": {
+        "autoloader-suffix": "Archimapplus"
     }
 }

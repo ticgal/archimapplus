@@ -31,7 +31,7 @@ if (!defined('GLPI_ROOT')) {
 // Class for a Dropdown
 class PluginArchimapGraphtype extends CommonDropdown {
 
-   static $rightname = "plugin_archimap";
+   public static string $rightname = "plugin_archimap";
    var $can_be_translated  = true;
    
    static function getTypeName($nb=0) {
@@ -52,7 +52,6 @@ class PluginArchimapGraphtype extends CommonDropdown {
          if ($result=$DB->doQuery($query)) {
             if ($DB->numrows($result)) {
                $data = $DB->fetchAssoc($result);
-               $data = Toolbox::addslashes_deep($data);
                $input['name'] = $data['name'];
                $input['entities_id']  = $entity;
                $temp = new self();

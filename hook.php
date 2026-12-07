@@ -68,7 +68,7 @@ function plugin_archimapplus_install() {
                              (`itemtype`, `items_id`, `content`, `date`, `date_mod`)
                       VALUES ('PluginArchimapGraph', '".$data['id']."',
                               '".addslashes($data['notepad'])."', NOW(), NOW())";
-               $DB->doQueryOrDie($iq, "0.85 migrate notepad data");
+               $DB->doQuery($iq);
             }
             $query = "ALTER TABLE `glpi_plugin_archimap_graphs` DROP COLUMN `notepad`;";
             $DB->doQuery($query);

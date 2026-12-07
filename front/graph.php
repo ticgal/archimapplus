@@ -35,7 +35,7 @@ $graph = new PluginArchimapGraph();
 if ($graph->canView() || Session::haveRight("config", UPDATE)) {
    Search::show('PluginArchimapGraph');
 } else {
-   Html::displayRightError();
+   throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 Html::footer();

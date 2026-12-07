@@ -26,9 +26,9 @@
 define('PLUGIN_ARCHIMAP_VERSION', '3.3.14.2');
 
 // Minimal GLPI version, inclusive
-define('PLUGIN_ARCHIMAP_MIN_GLPI', '10.0.0');
+define('PLUGIN_ARCHIMAP_MIN_GLPI', '12.0.0');
 // Maximum GLPI version, exclusive
-define('PLUGIN_ARCHIMAP_MAX_GLPI', '11.0.99');
+define('PLUGIN_ARCHIMAP_MAX_GLPI', '12.1.0');
 
 function plugin_archimapplus_legacy_autoload($classname) {
    if (!preg_match('/^PluginArchimap([A-Z]\\w+)$/', $classname, $matches)) {
@@ -50,7 +50,6 @@ if ($autoloaders === false || !in_array('plugin_archimapplus_legacy_autoload', $
 function plugin_init_archimapplus() {
    global $PLUGIN_HOOKS;
 
-   $PLUGIN_HOOKS['csrf_compliant']['archimapplus'] = true;
    $PLUGIN_HOOKS['change_profile']['archimapplus'] = array('PluginArchimapProfile', 'initProfile');
    $PLUGIN_HOOKS['assign_to_ticket']['archimapplus'] = true;
    
