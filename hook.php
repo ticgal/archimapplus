@@ -418,7 +418,7 @@ function plugin_archimapplus_giveItem($type,$ID,$data,$num) {
                   ." WHERE `".$table_item."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
                   AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemtype'
                   AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '".$graphs."' "
-                  . getEntitiesRestrictRequest(" AND ",$table_item,'','',$item->maybeRecursive());
+                  . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", $table_item, '', $item->maybeRecursive());
 
                   if ($item->maybeTemplate()) {
                      $query.=" AND `".$table_item."`.`is_template` = '0'";

@@ -24,11 +24,6 @@
  --------------------------------------------------------------------------
  */
 
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 Html::header(PluginArchimapGraph::getTypeName(2), '', "assets","pluginarchimapmenu");
 $graph = new PluginArchimapGraph();
 

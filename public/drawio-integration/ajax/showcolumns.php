@@ -24,11 +24,6 @@
  --------------------------------------------------------------------------
  */
  
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 $DB = new DB;
 $tablefields = file_get_contents('php://input');
 $tablefields = (is_string($tablefields) && trim($tablefields) !== '') ? json_decode($tablefields) : [];

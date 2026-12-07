@@ -295,7 +295,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                ." WHERE `".$itemTable."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
                 AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemType'
                 AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '$instID' "
-               . getEntitiesRestrictRequest(" AND ",$itemTable,'','',$item->maybeRecursive());
+               . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", $itemTable, '', $item->maybeRecursive());
 
             if ($item->maybeTemplate()) {
                $query.=" AND `".$itemTable."`.`is_template` = '0'";
@@ -399,7 +399,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                 WHERE `glpi_plugin_archimap_graphs_items`.`items_id` = '$ID'
                       AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '".$item->getType()."' ";
 
-      $query .= getEntitiesRestrictRequest(" AND","glpi_plugin_archimap_graphs",'','',true);
+      $query .= PluginArchimapGraph::getEntitiesRestrictSQL(" AND", "glpi_plugin_archimap_graphs", '', true);
 
       $query .= " ORDER BY `assocName`";
 
@@ -434,7 +434,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                $entities = $entity;
             }
          }
-         $limit = getEntitiesRestrictRequest(" AND ","glpi_plugin_archimap_graphs",'',$entities,true);
+         $limit = PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", "glpi_plugin_archimap_graphs", $entities, true);
          $q = "SELECT COUNT(*)
                FROM `glpi_plugin_archimap_graphs`
                WHERE `is_deleted` = '0'

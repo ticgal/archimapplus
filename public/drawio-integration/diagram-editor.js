@@ -152,7 +152,6 @@ DiagramEditor.prototype.editElement = function(elem)
 	var diaedit = this;
     var getSessionToken = function()
     {
-		var token = document.getElementsByName("_glpi_csrf_token")[0];
 /*        let tables = {};
         tables['app_token'] = {'column' : 'key, value', 
 					'type' : 'APP_TOKEN'};
@@ -197,7 +196,6 @@ DiagramEditor.prototype.editElement = function(elem)
 								xhr3.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
 //								xhr3.setRequestHeader("Session-Token", user.session_token);
 								xhr3.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-								xhr3.setRequestHeader("X-Glpi-Csrf-Token", user.csrf_token);
 								xhr3.send(JSON.stringify(tables));
 							}
 							var success = function(repolibs, libconfig)
@@ -723,7 +721,6 @@ DiagramEditor.prototype.done = function(data, draft, elt)
 							xhr.setRequestHeader("Content-Type", "application/json");
 //							xhr.setRequestHeader("Session-Token", user.session_token);
 							xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-							xhr.setRequestHeader("X-Glpi-Csrf-Token", user.csrf_token);
 							xhr.send(JSON.stringify({'update' : 'Save',
                                                     'id' : diagramid.value,
                                                     'graph' : elt.value

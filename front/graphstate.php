@@ -24,11 +24,6 @@
  --------------------------------------------------------------------------
  */
 
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 $dropdown = new PluginArchimapGraphstate();
 include (GLPI_ROOT . "/front/dropdown.common.php");
 

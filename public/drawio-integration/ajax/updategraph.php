@@ -24,11 +24,6 @@
  --------------------------------------------------------------------------
  */
 
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 // receive parameters into Http body
 $params = file_get_contents('php://input');
 $params = (is_string($params) && trim($params) !== '') ? json_decode($params) : [];

@@ -33,6 +33,37 @@ class PluginArchimapGraph extends CommonDBTM {
    public bool $dohistory = true;
    public static string $rightname = "plugin_archimap";
    protected bool $usenotepad         = true;
+
+   /**
+    * SQL text equivalent of the deprecated getEntitiesRestrictRequest()
+    * (GLPI 12), built from getEntitiesRestrictCriteria().
+    *
+    * @param string $separator    'AND' / 'OR' prefix (empty string for none)
+    * @param string $table        table name
+    * @param string $value        entity (or array of entities), '' = active entities
+    * @param bool   $is_recursive include parent entities
+    *
+    * @return string
+    */
+   static function getEntitiesRestrictSQL($separator, $table, $value = '', $is_recursive = false) {
+      global $DB;
+
+      $criteria = getEntitiesRestrictCriteria($table, '', $value, $is_recursive);
+      if (empty($criteria)) {
+         return '';
+      }
+      $iterator = new \DBmysqlIterator($DB);
+      $sql    = $iterator->analyseCrit($criteria);
+      $values = $iterator->getValues();
+
+      // analyseCrit() leaves "?" placeholders: inline the values (entity ids)
+      $sql = preg_replace_callback('/\?/', function () use (&$values, $DB) {
+         $value = array_shift($values);
+         return is_int($value) ? (string) $value : $DB->quote((string) $value);
+      }, $sql);
+
+      return ' ' . trim($separator) . ' (' . $sql . ') ';
+   }
    
 // Register other types to be linked to diagrams
    static $types = ['Computer',
@@ -329,7 +360,7 @@ class PluginArchimapGraph extends CommonDBTM {
       }
 
       $where = " WHERE `glpi_plugin_archimap_graphs`.`is_deleted` = '0' ".
-                       getEntitiesRestrictRequest("AND", "glpi_plugin_archimap_graphs", '', $p['entity'], true);
+                       PluginArchimapGraph::getEntitiesRestrictSQL("AND", "glpi_plugin_archimap_graphs", $p['entity'], true);
 
       $p['used'] = array_filter($p['used']);
       if (count($p['used'])) {
@@ -432,7 +463,7 @@ class PluginArchimapGraph extends CommonDBTM {
         ."FROM `glpi_plugin_archimap_graphs` "
         ." LEFT JOIN `glpi_entities` ON (`glpi_entities`.`id` = `glpi_plugin_archimap_graphs`.`entities_id`) "
         ." WHERE `suppliers_id` = '$ID' "
-        . getEntitiesRestrictRequest(" AND ","glpi_plugin_archimap_graphs",'','',$this->maybeRecursive());
+        . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", "glpi_plugin_archimap_graphs", '', $this->maybeRecursive());
       $query.= " ORDER BY `glpi_plugin_archimap_graphs`.`name` ";
 
       $result = $DB->doQuery($query);

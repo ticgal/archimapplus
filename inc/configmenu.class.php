@@ -47,7 +47,7 @@ class PluginArchimapConfigMenu extends CommonGLPI {
 	}
 
 	static function getIcon() {
-		return "fas fa-object-group";
+		return "ti ti-schema";
 	}
 
    static function removeRightsFromSession() {

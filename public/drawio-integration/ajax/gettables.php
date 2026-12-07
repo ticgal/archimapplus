@@ -24,11 +24,6 @@
  --------------------------------------------------------------------------
  */
  
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 $forbidden_tables = ['glpi_users', 'glpi_authldaps', 'glpi_authmails', 'glpi_certificates'];
 $DB = new DB;
 $tables = file_get_contents('php://input');

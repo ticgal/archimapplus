@@ -25,11 +25,6 @@
  --------------------------------------------------------------------------
  */
 
-if (!defined('GLPI_ROOT')) 
-   include_once ('../../../inc/includes.php');
-else
-   include_once (GLPI_ROOT.'/inc/includes.php');
-
 $config = new PluginArchimapConfig();
 
 if (isset($_POST["add"])) {
