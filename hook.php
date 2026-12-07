@@ -99,15 +99,7 @@ function plugin_archimapplus_install() {
                DROP `name` ;";
       $result=$DB->doQuery($query);
 
-      Plugin::migrateItemType(
-         array(2400=>'PluginArchimapGraph'),
-         array("glpi_savedsearches", "glpi_savedsearches_users", "glpi_displaypreferences",
-               "glpi_documents_items", "glpi_infocoms", "glpi_logs", "glpi_items_tickets"),
-         array("glpi_plugin_archimap_graphs_items"));
-
-      Plugin::migrateItemType(
-         array(1200 => "PluginAppliancesAppliance",1300 => "PluginWebapplicationsWebapplication"),
-         array("glpi_plugin_archimap_graphs_items"));
+      // Plugin::migrateItemType() was removed from the core; numeric itemtype ids only existed in GLPI < 0.85.
    }
 
    PluginArchimapProfile::initProfile();

@@ -32,6 +32,8 @@
  * ---------------------------------------------------------------------
  */
 
+global $DB;
+
 // read output file name from DB (entry STYLEFILE/DESTINATION)
 $query = "SELECT `value` FROM `glpi_plugin_archimap_configs` WHERE `type` = 'STYLEFILE' and `key` = 'DESTINATION'";
 if ($result=$DB->doQuery($query)) {
@@ -63,7 +65,7 @@ if ($result=$DB->doQuery($query)) {
 			if ($rc)
 				Toolbox::logInfo("putpostconfig : $nbstyles STYLE entries successfully copied into $filename (current working dir :".getcwd().")");
 			else
-				Toolbox::logError("putpostconfig : $nbstyles STYLE entries failed to be copied into $filename (current working dir :".getcwd().")");
+				Toolbox::logInFile("archimapplus", "putpostconfig : $nbstyles STYLE entries failed to be copied into $filename (current working dir :".getcwd().")");
 		}
 	}
 }

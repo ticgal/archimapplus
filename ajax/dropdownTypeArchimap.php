@@ -33,6 +33,7 @@ Session::checkCentralAccess();
 if (isset($_POST["graphtype"]) && is_numeric($_POST["graphtype"])) {
    $used = [];
 
+   global $DB;
    // Clean used array
    if (isset($_POST['used']) && is_array($_POST['used']) && (count($_POST['used']) > 0) && array_filter($_POST['used'], 'is_numeric')) {
       $query = "SELECT `id`

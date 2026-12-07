@@ -61,7 +61,7 @@ if (isset($_POST["add"])) {
 } else if (isset($_POST["purge"])) {
 
    $graph->check($_POST['id'], PURGE);
-   $graph->delete($_POST,1);
+   $graph->delete($_POST, true);
    $graph->redirectToList();
 
 } else if (isset($_POST["update"])) {

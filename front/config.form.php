@@ -51,7 +51,7 @@ if (isset($_POST["add"])) {
 } else if (isset($_POST["purge"])) {
 
    $config->check($_POST['id'], PURGE);
-   $config->delete($_POST,1);
+   $config->delete($_POST, true);
    $config->redirectToList();
 
 } else if (isset($_POST['update'])) {

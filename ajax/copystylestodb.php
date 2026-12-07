@@ -32,6 +32,8 @@
  * ---------------------------------------------------------------------
  */
 
+global $DB;
+
 //include ('../../../inc/includes.php');
 
 // read input file name from DB (entry STYLEFILE/SOURCE)
@@ -58,16 +60,16 @@ if ($result=$DB->doQuery($query)) {
 					Toolbox::logInfo("copystylestodb : $stylename successfully inserted");
 				}
 				else
-					Toolbox::logError("copystylestodb : SQL error for inserting $stylename : see files/_log/sql-errors.log");
+					Toolbox::logInFile("archimapplus", "copystylestodb : SQL error for inserting $stylename : see files/_log/sql-errors.log");
 			}
 			$query = "DELETE FROM `glpi_plugin_archimap_configs` WHERE `type` = 'STYLEFILE' and `key` = 'SOURCE'";
 			if ($result=$DB->doQuery($query)) 
 				Toolbox::logInfo("copystylestodb : $filename successfully copied ; STYLEFILE SOURCE entry suppressed in table glpi_plugin_archimap_configs");
 			else
-				Toolbox::logError("copystylestodb : STYLEFILE SOURCE entry failed to be suppressed in table glpi_plugin_archimap_configs");
+				Toolbox::logInFile("archimapplus", "copystylestodb : STYLEFILE SOURCE entry failed to be suppressed in table glpi_plugin_archimap_configs");
 		}
 		else
-			Toolbox::logError("copystylestodb : error reading file $filename");
+			Toolbox::logInFile("archimapplus", "copystylestodb : error reading file $filename");
 	}
 }
 ?>

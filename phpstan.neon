@@ -1,0 +1,21 @@
+parameters:
+    parallel:
+        maximumNumberOfProcesses: 2
+    level: 5
+    bootstrapFiles:
+        - ../../vendor/autoload.php
+    paths:
+        - ajax
+        - front
+        - inc
+        - public/drawio-integration/ajax
+        - hook.php
+        - setup.php
+    excludePaths:
+        - '**/vendor/*'
+        - '**/tests/*'
+        - '**/tools/*'
+    scanDirectories:
+        - ../../inc
+        - ../../src
+    reportUnmatchedIgnoredErrors: false
