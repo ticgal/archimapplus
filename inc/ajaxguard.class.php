@@ -43,7 +43,7 @@ class PluginArchimapAjaxguard {
    const BLOCKED_TABLES = '/^glpi_(users|useremails|authldaps|authldapreplicates|authmails|apiclients|configs|'
       . 'oauth\w*|mailcollectors|snmpcredentials|certificates|queuednotification\w*|notificationtargets|'
       . 'profiles\w*|profilerights|crontasks\w*|plugins|logs|events|savedsearches\w*|dashboards\w*|'
-      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|\w*templates?\w*|webhooks\w*|plugin_\w*configs?)$/';
+      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|knowbaseitems\w*|\w*templates?\w*|webhooks\w*|plugin_\w*configs?)$/';
 
    /** Tables without entities_id that are harmless to read (link tables of dropdown data). */
    const ENTITYLESS_TABLES = ['glpi_items_operatingsystems'];
@@ -163,6 +163,14 @@ class PluginArchimapAjaxguard {
       return $name;
    }
 
+   /** A table alias can never look like a GLPI table (core treats some names specially, e.g. glpi_entities). */
+   static function alias($name) {
+      if (preg_match('/^glpi_/i', $name) || in_array(strtoupper($name), self::RESERVED_WORDS, true)) {
+         self::deny('Invalid table alias');
+      }
+      return $name;
+   }
+
    /** Like table(), but returns false instead of stopping the request. */
    static function tableOrFalse($name) {
       global $DB;
@@ -191,15 +199,21 @@ class PluginArchimapAjaxguard {
       }
       $item     = $class !== null ? getItemForItemtype($itemtype) : false;
       $dropdown = $item instanceof CommonDropdown;
-      if ($item && !$dropdown) {
-         // full read right on the itemtype (READMY / READFAQ are per-record visibilities that SQL cannot honour)
+      if ($item) {
          $right = $itemtype::$rightname ?? '';
-         if ($right !== '' ? !Session::haveRight($right, READ) : !$itemtype::canView()) {
-            return false;
+         if ($right === 'dropdown') {
+            // generic classification dropdowns (types, models, manufacturers...): harmless labels
+         } else if ($right === '') {
+            if (!$itemtype::canView()) {
+               return false;
+            }
+         } else {
+            // the right that sees every record: READ, or READALL for the types that have a per-user READMY (tickets, projects...)
+            $level = defined($itemtype . '::READALL') ? constant($itemtype . '::READALL') : READ;
+            if (!Session::haveRight($right, $level)) {
+               return false;
+            }
          }
-      }
-      if ($item && $table === 'glpi_entities' && !$itemtype::canView()) {
-         return false;
       }
       return $DB->fieldExists($table, 'entities_id') || $dropdown || in_array($table, self::ENTITYLESS_TABLES, true);
    }
@@ -449,7 +463,7 @@ class PluginArchimapAjaxguard {
                if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                   self::deny('Invalid table alias');
                }
-               $alias = $tokens[$i][1];
+               $alias = self::alias($tokens[$i][1]);
                $sql .= ' ' . $DB->quoteName($alias);
                $i++;
             }
@@ -492,7 +506,7 @@ class PluginArchimapAjaxguard {
             if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                self::deny('Invalid table alias');
             }
-            $alias = $tokens[$i][1];
+            $alias = self::alias($tokens[$i][1]);
             $join .= ' ' . $DB->quoteName($alias);
             $i++;
          }
