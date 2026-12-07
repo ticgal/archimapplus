@@ -103,7 +103,14 @@ if ($test) {
 	$datas[] = $query;
 	$query .= " LIMIT 5";
 }
-if ($result=$DB->doQuery($query)) {
+try {
+	$result = $DB->doQuery($query);
+} catch (\Throwable $e) {
+	// e.g. the table belongs to a plugin that is not installed: behave as "no result"
+	// instead of answering HTTP 500 to the diagram editor
+	$result = false;
+}
+if ($result) {
 	while ($data=$DB->fetchAssoc($result)) {
 //var_dump($data);
 		$datas[] = $data;
