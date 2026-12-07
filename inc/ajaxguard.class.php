@@ -43,7 +43,14 @@ class PluginArchimapAjaxguard {
    const BLOCKED_TABLES = '/^glpi_(users|useremails|authldaps|authldapreplicates|authmails|apiclients|configs|'
       . 'oauth\w*|mailcollectors|snmpcredentials|certificates|queuednotification\w*|notificationtargets|'
       . 'profiles\w*|profilerights|crontasks\w*|plugins|logs|events|savedsearches\w*|dashboards\w*|'
-      . 'sessions|rememberme\w*|personal\w*|plugin_archimap_configs)$/';
+      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|webhooks\w*|plugin_\w*configs?)$/';
+
+   /** Tables without entities_id that are harmless to read (link tables of dropdown data). */
+   const ENTITYLESS_TABLES = ['glpi_items_operatingsystems'];
+
+   /** Maximum length of an SQL fragment sent by the browser, and number of cells per request. */
+   const MAX_FRAGMENT = 20000;
+   const MAX_CELLS    = 500;
 
    const JOIN_START = ['LEFT', 'RIGHT', 'INNER', 'JOIN'];
 
@@ -75,6 +82,9 @@ class PluginArchimapAjaxguard {
       Session::checkLoginUser();
       Session::checkCentralAccess();
       Session::checkRight('plugin_archimap_configuration', UPDATE);
+      if (!\Glpi\Security\ReAuth\ReAuthManager::getInstance()->isReAuthenticated()) {
+         self::deny('Re-authentication required: open the plugin configuration page first', 403);
+      }
    }
 
    /**
@@ -103,7 +113,7 @@ class PluginArchimapAjaxguard {
    // ---------------------------------------------------------- configuration
 
    /** Types of entries of glpi_plugin_archimap_configs and the check applied to their key/value. */
-   const CONFIG_TYPES = ['APP_TOKEN', 'LIBS', 'LIBXML', 'STYLE', 'STYLEFILE'];
+   const CONFIG_TYPES = ['LIBS', 'LIBXML', 'STYLE', 'STYLEFILE'];
 
    /** File names accepted in the STYLEFILE entries (a file of public/drawio-integration/styles). */
    const STYLE_FILE_NAME = '/^[A-Za-z0-9_-]{1,64}\.xml$/';
@@ -147,6 +157,9 @@ class PluginArchimapAjaxguard {
       if (!$DB->tableExists($name)) {
          self::deny('Unknown table');
       }
+      if (!self::isReadable($name)) {
+         self::deny('Table not allowed');
+      }
       return $name;
    }
 
@@ -160,16 +173,36 @@ class PluginArchimapAjaxguard {
       if (!preg_match('/^glpi_[a-z0-9_]{1,59}$/', $name) || preg_match(self::BLOCKED_TABLES, $name)) {
          return false;
       }
-      return $DB->tableExists($name) ? $name : false;
+      return ($DB->tableExists($name) && self::isReadable($name)) ? $name : false;
+   }
+
+   /**
+    * A table can be read by a diagram shape when its rows are scoped to an entity (the restriction
+    * is added to every query), or when it is a dropdown / a harmless link table. Any other table
+    * without entities_id (followups, tasks, tokens...) would be readable across entities.
+    * The user must also be able to view the itemtype of the table.
+    */
+   static function isReadable($table) {
+      global $DB;
+      $itemtype = getItemTypeForTable($table);
+      $item     = is_string($itemtype) && class_exists($itemtype) ? getItemForItemtype($itemtype) : false;
+      $dropdown = $item instanceof CommonDropdown;
+      if ($item && !$dropdown && !$itemtype::canView()) {
+         return false;
+      }
+      if ($DB->fieldExists($table, 'entities_id') || $dropdown || in_array($table, self::ENTITYLESS_TABLES, true)) {
+         return true;
+      }
+      return false;
    }
 
    /** SQL restriction on the entities of the user for a table that has an entities_id column. */
-   static function entityRestriction($table) {
+   static function entityRestriction($table, $alias = '') {
       global $DB;
       if (!$DB->fieldExists($table, 'entities_id')) {
          return '';
       }
-      return PluginArchimapGraph::getEntitiesRestrictSQL('AND', $table, '', true);
+      return PluginArchimapGraph::getEntitiesRestrictSQL('AND', $alias !== '' ? $alias : $table, '', true);
    }
 
    // ------------------------------------------------------------ tokenizer
@@ -184,21 +217,23 @@ class PluginArchimapAjaxguard {
    static function tokenize($sql) {
       $tokens = [];
       $length = strlen($sql);
-      $pos    = 0;
+      if ($length > self::MAX_FRAGMENT) {
+         self::deny('SQL fragment too long');
+      }
+      $pos = 0;
       while ($pos < $length) {
-         $rest = substr($sql, $pos);
-         if (preg_match('/^\s+/', $rest, $m)) {
+         if (preg_match('/\G\s+/', $sql, $m, 0, $pos)) {
             $pos += strlen($m[0]);
-         } else if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*/', $rest, $m)) {
+         } else if (preg_match('/\G[A-Za-z_][A-Za-z0-9_]*/', $sql, $m, 0, $pos)) {
             $tokens[] = ['IDENT', $m[0]];
             $pos += strlen($m[0]);
-         } else if (preg_match('/^[0-9]+(\.[0-9]+)?/', $rest, $m)) {
+         } else if (preg_match('/\G[0-9]+(\.[0-9]+)?/', $sql, $m, 0, $pos)) {
             $tokens[] = ['NUMBER', $m[0]];
             $pos += strlen($m[0]);
-         } else if (preg_match('/^\'([^\'\\\\\x00]*)\'/', $rest, $m)) {
+         } else if (preg_match('/\G\'([^\'\\\\\x00]*)\'/', $sql, $m, 0, $pos)) {
             $tokens[] = ['STRING', $m[1]];
             $pos += strlen($m[0]);
-         } else if (preg_match('/^(<=|>=|<>|!=|=|<|>|\(|\)|,|\.)/', $rest, $m)) {
+         } else if (preg_match('/\G(<=|>=|<>|!=|=|<|>|\(|\)|,|\.)/', $sql, $m, 0, $pos)) {
             $tokens[] = ['OP', $m[1]];
             $pos += strlen($m[1]);
          } else {
@@ -304,6 +339,28 @@ class PluginArchimapAjaxguard {
    }
 
    /**
+    * Validates the extra criteria of a shape and returns " AND (...)" ready to be appended to a WHERE.
+    * A leading AND is accepted (legacy shapes); a leading OR is refused. The whole fragment goes
+    * between parentheses so that an OR inside it can never bypass the other restrictions.
+    */
+   static function criteria($text) {
+      if (!is_string($text) || trim($text) === '') {
+         return '';
+      }
+      $tokens = self::tokenize($text);
+      if (self::keyword($tokens[0], ['OR']) === 'OR') {
+         self::deny('Invalid criteria');
+      }
+      if (self::keyword($tokens[0], ['AND']) === 'AND') {
+         array_shift($tokens);
+      }
+      if (!$tokens) {
+         return '';
+      }
+      return ' AND (' . self::conditionFromTokens($tokens) . ')';
+   }
+
+   /**
     * Validates a list of columns ("name, glpi_x.name as alias").
     *
     * @param string $text      comma separated columns
@@ -355,8 +412,9 @@ class PluginArchimapAjaxguard {
     *
     * @return string SQL, starting with a space or a comma
     */
-   static function joins($text) {
+   static function joins($text, &$extra = '') {
       global $DB;
+      $extra = '';
       if (!is_string($text) || trim($text) === '') {
          return '';
       }
@@ -371,7 +429,9 @@ class PluginArchimapAjaxguard {
             if ($tokens[$i][0] !== 'IDENT' || self::tableOrFalse($tokens[$i][1]) === false) {
                self::deny('Table not allowed');
             }
-            $sql .= ', ' . $DB->quoteName(strtolower($tokens[$i][1]));
+            $real  = strtolower($tokens[$i][1]);
+            $alias = '';
+            $sql .= ', ' . $DB->quoteName($real);
             $i++;
             if (isset($tokens[$i]) && $tokens[$i][0] === 'IDENT') {
                if (self::keyword($tokens[$i], ['AS']) === 'AS') {
@@ -380,9 +440,11 @@ class PluginArchimapAjaxguard {
                if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                   self::deny('Invalid table alias');
                }
-               $sql .= ' ' . $DB->quoteName($tokens[$i][1]);
+               $alias = $tokens[$i][1];
+               $sql .= ' ' . $DB->quoteName($alias);
                $i++;
             }
+            $extra .= self::entityRestriction($real, $alias);
             if ($i < $count) {
                if ($tokens[$i] !== ['OP', ',']) {
                   self::deny('Invalid table list');
@@ -410,7 +472,9 @@ class PluginArchimapAjaxguard {
          if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT' || self::tableOrFalse($tokens[$i][1]) === false) {
             self::deny('Table not allowed');
          }
-         $join = $type . 'JOIN ' . $DB->quoteName(strtolower($tokens[$i][1]));
+         $real  = strtolower($tokens[$i][1]);
+         $alias = '';
+         $join  = $type . 'JOIN ' . $DB->quoteName($real);
          $i++;
          if (isset($tokens[$i]) && self::keyword($tokens[$i], ['ON']) === null) {
             if (self::keyword($tokens[$i], ['AS']) === 'AS') {
@@ -419,7 +483,8 @@ class PluginArchimapAjaxguard {
             if (!isset($tokens[$i]) || $tokens[$i][0] !== 'IDENT') {
                self::deny('Invalid table alias');
             }
-            $join .= ' ' . $DB->quoteName($tokens[$i][1]);
+            $alias = $tokens[$i][1];
+            $join .= ' ' . $DB->quoteName($alias);
             $i++;
          }
          if (self::keyword($tokens[$i] ?? null, ['ON']) !== 'ON') {
@@ -434,7 +499,7 @@ class PluginArchimapAjaxguard {
          if (!$slice) {
             self::deny('Invalid join');
          }
-         $sql .= ' ' . $join . ' ON' . self::conditionFromTokens($slice);
+         $sql .= ' ' . $join . ' ON (' . self::conditionFromTokens($slice) . ')' . self::entityRestriction($real, $alias);
       }
       return $sql;
    }

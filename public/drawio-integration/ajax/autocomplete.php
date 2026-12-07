@@ -28,10 +28,6 @@ global $DB;
 
 PluginArchimapAjaxguard::checkUpdate();
 
-$test = false;
-if (isset($_GET['test'])) { // return query string as result
-   $test = $_GET['test'] == "" || filter_var($_GET['test'], FILTER_VALIDATE_BOOLEAN);
-}
 if (!isset($_GET['table']) || !isset($_GET['columns'])) {
    PluginArchimapAjaxguard::deny("No 'table' or 'columns' parameter");
 }
@@ -40,10 +36,11 @@ $columns = PluginArchimapAjaxguard::columns((string) $_GET['columns'], false, $t
 if (!$columns) {
    PluginArchimapAjaxguard::deny("No 'columns' parameter");
 }
-$jointtables   = PluginArchimapAjaxguard::joins((string) ($_GET['jointtables'] ?? ''));
+$joinextra     = '';
+$jointtables   = PluginArchimapAjaxguard::joins((string) ($_GET['jointtables'] ?? ''), $joinextra);
 $jointcolumns  = PluginArchimapAjaxguard::columns((string) ($_GET['jointcolumns'] ?? ''), true);
 $jointcolumns  = $jointcolumns ? ', ' . implode(', ', array_column($jointcolumns, 'sql')) : '';
-$jointcriteria = PluginArchimapAjaxguard::condition(urldecode((string) ($_GET['jointcriteria'] ?? '')));
+$jointcriteria = PluginArchimapAjaxguard::criteria(urldecode((string) ($_GET['jointcriteria'] ?? '')));
 $othercriteria = PluginArchimapAjaxguard::condition(htmlspecialchars_decode(urldecode((string) ($_GET['othercriteria'] ?? ''))));
 $ordercriteria = PluginArchimapAjaxguard::orderBy(htmlspecialchars_decode(urldecode((string) ($_GET['ordercriteria'] ?? ''))));
 $term          = (string) ($_GET['term'] ?? '');
@@ -55,18 +52,14 @@ foreach ($columns as $column) {
 $query = "SELECT " . $DB->quoteName($table) . ".`id`" . $jointcolumns
    . " FROM " . $DB->quoteName($table) . $jointtables
    . " WHERE (" . implode(' OR ', $like) . ")"
-   . ($jointcriteria !== '' ? " " . $jointcriteria : "")
+   . $jointcriteria
    . ($othercriteria !== '' ? " AND (" . $othercriteria . ")" : "")
    . PluginArchimapAjaxguard::entityRestriction($table)
+   . $joinextra
    . $ordercriteria;
 
 $datas = [];
-if ($test) {
-   $datas[] = $query;
-   $query  .= " LIMIT 5";
-} else {
-   $query  .= " LIMIT 200";
-}
+$query .= " LIMIT 200";
 try {
    $result = $DB->doQuery($query);
 } catch (\Throwable $e) {

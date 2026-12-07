@@ -30,6 +30,9 @@ PluginArchimapAjaxguard::checkRead();
 
 $cells = PluginArchimapAjaxguard::jsonBody();
 $data  = [];
+if (count($cells) > PluginArchimapAjaxguard::MAX_CELLS) {
+   PluginArchimapAjaxguard::deny('Too many cells');
+}
 foreach ($cells as $id => $cell) {
    if (!is_array($cell) || !isset($cell['key'], $cell['tablename']) || !ctype_digit((string) $id)) {
       continue;
@@ -38,15 +41,17 @@ foreach ($cells as $id => $cell) {
    if ($table === false) {
       continue;
    }
-   $jointtables   = PluginArchimapAjaxguard::joins((string) ($cell['jointtables'] ?? ''));
+   $joinextra     = '';
+   $jointtables   = PluginArchimapAjaxguard::joins((string) ($cell['jointtables'] ?? ''), $joinextra);
    $jointcolumns  = PluginArchimapAjaxguard::columns((string) ($cell['jointcolumns'] ?? ''), true);
    $jointcolumns  = $jointcolumns ? ', ' . implode(', ', array_column($jointcolumns, 'sql')) : '';
-   $jointcriteria = PluginArchimapAjaxguard::condition((string) ($cell['jointcriteria'] ?? ''));
+   $jointcriteria = PluginArchimapAjaxguard::criteria((string) ($cell['jointcriteria'] ?? ''));
    $query = "SELECT " . $DB->quoteName($table) . ".`id` AS `glpi_id`" . $jointcolumns
       . " FROM " . $DB->quoteName($table) . $jointtables
       . " WHERE " . $DB->quoteName($table) . ".`id` = " . (int) $id
-      . ($jointcriteria !== '' ? " " . $jointcriteria : "")
+      . $jointcriteria
       . PluginArchimapAjaxguard::entityRestriction($table)
+      . $joinextra
       . " LIMIT 1";
    try {
       $result = $DB->doQuery($query);

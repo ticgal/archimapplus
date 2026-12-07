@@ -364,7 +364,7 @@ class PluginArchimapGraph extends CommonDBTM {
 
       $p['used'] = array_filter($p['used']);
       if (count($p['used'])) {
-         $where .= " AND `id` NOT IN (0, ".implode(",",$p['used']).")";
+         $where .= " AND `id` NOT IN (0, ".implode(",",array_map('intval', $p['used'])).")";
       }
 
       $query = "SELECT *
@@ -462,7 +462,7 @@ class PluginArchimapGraph extends CommonDBTM {
       $query = "SELECT `glpi_plugin_archimap_graphs`.* "
         ."FROM `glpi_plugin_archimap_graphs` "
         ." LEFT JOIN `glpi_entities` ON (`glpi_entities`.`id` = `glpi_plugin_archimap_graphs`.`entities_id`) "
-        ." WHERE `suppliers_id` = '$ID' "
+        ." WHERE `suppliers_id` = ".(int) $ID." "
         . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", "glpi_plugin_archimap_graphs", '', $this->maybeRecursive());
       $query.= " ORDER BY `glpi_plugin_archimap_graphs`.`name` ";
 
@@ -745,6 +745,19 @@ class PluginArchimapGraph extends CommonDBTM {
       return $elements;
    }
 
+   /**
+    * An item can be linked to a diagram only when it exists and the user can see it
+    * (right on the itemtype and entity of the item).
+    */
+   static function canLinkItem($itemtype, $items_id) {
+      $items_id = (int) $items_id;
+      if ($items_id <= 0 || !in_array($itemtype, self::getTypes(true), true)) {
+         return false;
+      }
+      $item = getItemForItemtype($itemtype);
+      return $item && $item::canView() && $item->getFromDB($items_id) && $item->canViewItem();
+   }
+
    function link($ID, $newgraph, $oldgraph=NULL) {
       global $DB;
       $ID = (int) $ID;
@@ -780,7 +793,7 @@ class PluginArchimapGraph extends CommonDBTM {
       foreach ($newelements as $itemtype => $arr_id) {
          $rows = [];
          foreach (array_keys($arr_id) as $item_id) {
-            if (!isset($oldelements[$itemtype][$item_id])) {
+            if (!isset($oldelements[$itemtype][$item_id]) && self::canLinkItem($itemtype, $item_id)) {
                $rows[] = '(' . $ID . ',' . (int) $item_id . ',' . $DB->quote($itemtype) . ')';
             }
          }

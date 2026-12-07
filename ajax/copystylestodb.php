@@ -34,6 +34,11 @@
 
 global $DB;
 
+// Internal helper, only meant to be included by the plugin (install, saving the configuration): not an endpoint
+if (str_ends_with((string) strtok($_SERVER['REQUEST_URI'] ?? '', '?'), '/' . basename(__FILE__))) {
+   PluginArchimapAjaxguard::deny('Not found', 404);
+}
+
 //include ('../../../inc/includes.php');
 
 // read input file name from DB (entry STYLEFILE/SOURCE)

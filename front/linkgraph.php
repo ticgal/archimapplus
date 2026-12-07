@@ -47,7 +47,7 @@ foreach ($items as $itemtype => $items_id) {
       continue;
    }
    foreach ($items_id as $item_id) {
-      if (is_numeric($item_id) && (int) $item_id > 0) {
+      if (is_numeric($item_id) && PluginArchimapGraph::canLinkItem($itemtype, $item_id)) {
          $DB->insert('glpi_plugin_archimap_graphs_items', [
             'plugin_archimap_graphs_id' => $graphs_id,
             'items_id'                  => (int) $item_id,

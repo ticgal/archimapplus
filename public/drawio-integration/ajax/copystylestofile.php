@@ -34,6 +34,11 @@
 
 global $DB;
 
+// Internal helper, only meant to be included by the plugin (install, saving the configuration): not an endpoint
+if (str_ends_with((string) strtok($_SERVER['REQUEST_URI'] ?? '', '?'), '/' . basename(__FILE__))) {
+   PluginArchimapAjaxguard::deny('Not found', 404);
+}
+
 // read output file name from DB (entry STYLEFILE/DESTINATION)
 $query = "SELECT `value` FROM `glpi_plugin_archimap_configs` WHERE `type` = 'STYLEFILE' and `key` = 'DESTINATION'";
 if ($result=$DB->doQuery($query)) {

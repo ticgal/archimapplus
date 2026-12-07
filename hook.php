@@ -44,12 +44,11 @@ function plugin_archimapplus_install() {
 			$update=true;
 			$DB->runFile(Plugin::getPhpDir("archimapplus")."/sql/update-3.0.0.sql");
 		}
-		if ($DB->TableExists("glpi_plugin_archimap_configs")
-		&& ($DB->numrows($DB->doQuery("SELECT * from glpi_plugin_archimap_configs where type = 'APP_TOKEN'")) == 0))
-			$DB->runFile(Plugin::getPhpDir("archimapplus")."/sql/update-3.1.0.sql");
         // change path to images as ...archimap/public/drawio-integration/...
         $DB->runFile(Plugin::getPhpDir("archimapplus")."/sql/update-3.1.1.sql");
 	}
+	// The application token was only used by code that no longer exists: do not keep it in clear in the database
+	$DB->delete('glpi_plugin_archimap_configs', ['type' => 'APP_TOKEN']);
 
    
    if ($DB->TableExists("glpi_plugin_archimap_profiles")) {
@@ -398,7 +397,7 @@ function plugin_archimapplus_giveItem($type,$ID,$data,$num) {
       case "glpi_plugin_archimap_graphs_items.items_id" :
          $query_device = "SELECT DISTINCT `itemtype`
                      FROM `glpi_plugin_archimap_graphs_items`
-                     WHERE `plugin_archimap_graphs_id` = '".$data['id']."'
+                     WHERE `plugin_archimap_graphs_id` = ".(int) $data['id']."
                      ORDER BY `itemtype`";
          $result_device = $DB->doQuery($query_device);
          $number_device = $DB->numrows($result_device);
@@ -421,8 +420,8 @@ function plugin_archimapplus_giveItem($type,$ID,$data,$num) {
                   ." FROM `glpi_plugin_archimap_graphs_items`, `".$table_item
                   ."` LEFT JOIN `glpi_entities` AS `glpi_entities_link` ON (`glpi_entities_link`.`id` = `".$table_item."`.`entities_id`) "
                   ." WHERE `".$table_item."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
-                  AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemtype'
-                  AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '".$graphs."' "
+                  AND `glpi_plugin_archimap_graphs_items`.`itemtype` = ".$DB->quote($itemtype)."
+                  AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = ".(int) $graphs." "
                   . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", $table_item, '', $item->maybeRecursive());
 
                   if ($item->maybeTemplate()) {

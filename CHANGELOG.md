@@ -25,5 +25,9 @@
 - The "Associated items" tab no longer fails when a diagram is linked to an entity.
 - Massive actions on diagrams (add item, transfer, install, duplicate) now check the user's rights and entity.
 - Linking and unlinking an item from a diagram no longer swaps its columns when looking up the relation.
-- The plugin configuration now requires re-authentication, and the editor no longer accepts messages from other origins or can be framed by other sites.
+- The plugin configuration (page and editor configuration requests) now requires re-authentication, and the editor no longer accepts messages from other origins or can be framed by other sites.
 - Profile rights are no longer written into the session of other profiles.
+- The diagram editor queries no longer return data from other entities, nor from tables that are not scoped to an entity (followups, tasks...).
+- A link shape expression can no longer be used to run code through an item name.
+- Diagram items can only be linked when the user can see them, and the unused application token is removed from the database.
+- The style copy helpers are no longer reachable as endpoints.

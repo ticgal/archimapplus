@@ -193,7 +193,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
    public static function showForGraph(PluginArchimapGraph $graph) {
       global $DB;
 
-      $instID = $graph->fields['id'];
+      $instID = (int) $graph->fields['id'];
       if (!$graph->can($instID, READ))   return false;
 
       $rand=mt_rand();
@@ -202,7 +202,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
 
       $query = "SELECT DISTINCT `itemtype`
              FROM `glpi_plugin_archimap_graphs_items`
-             WHERE `plugin_archimap_graphs_id` = '$instID'
+             WHERE `plugin_archimap_graphs_id` = $instID
              ORDER BY `itemtype`
              LIMIT ".count(PluginArchimapGraph::getTypes(true));
 
@@ -283,8 +283,8 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                ." FROM `glpi_plugin_archimap_graphs_items`, `".$itemTable
                ."` LEFT JOIN `glpi_entities` AS `glpi_entities_link` ON (`glpi_entities_link`.`id` = `".$itemTable."`.`entities_id`) "
                ." WHERE `".$itemTable."`.`id` = `glpi_plugin_archimap_graphs_items`.`items_id`
-                AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '$itemType'
-                AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = '$instID' "
+                AND `glpi_plugin_archimap_graphs_items`.`itemtype` = ".$DB->quote($itemType)."
+                AND `glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id` = $instID "
                . PluginArchimapGraph::getEntitiesRestrictSQL(" AND ", $itemTable, '', $item->maybeRecursive());
 
             if ($item->maybeTemplate()) {
@@ -386,8 +386,8 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
                 LEFT JOIN `glpi_plugin_archimap_graphs`
                  ON (`glpi_plugin_archimap_graphs_items`.`plugin_archimap_graphs_id`=`glpi_plugin_archimap_graphs`.`id`)
                 LEFT JOIN `glpi_entities` ON (`glpi_plugin_archimap_graphs`.`entities_id`=`glpi_entities`.`id`)
-                WHERE `glpi_plugin_archimap_graphs_items`.`items_id` = '$ID'
-                      AND `glpi_plugin_archimap_graphs_items`.`itemtype` = '".$item->getType()."' ";
+                WHERE `glpi_plugin_archimap_graphs_items`.`items_id` = ".(int) $ID."
+                      AND `glpi_plugin_archimap_graphs_items`.`itemtype` = ".$DB->quote($item->getType())." ";
 
       $query .= PluginArchimapGraph::getEntitiesRestrictSQL(" AND", "glpi_plugin_archimap_graphs", '', true);
 

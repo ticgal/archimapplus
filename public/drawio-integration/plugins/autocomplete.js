@@ -2474,16 +2474,24 @@ mxCellEditor.prototype.installListeners = function(elt)
 										{
 											var link = "";
 											var expression = customproperties['autocompletelink'];
-											// replace customproperties mentioned in expression by their current value
+											// replace customproperties mentioned in expression by their current value, in ONE pass
+											// (a second pass would rescan the literals inserted by the first one)
+											var propnames = [];
 											for (customproperty in customproperties)
 											{
 												if (customproperty.search(/autocomplete.*/) == -1) // skip 'autocomplete' properties
 												{
-													var regexpr = new RegExp(customproperty,"g");
-													// the value is inserted as a properly escaped string literal: a value coming from the database
-													// (an item name for instance) must never be able to close the literal and run code
-													expression = expression.replace(regexpr, function() { return JSON.stringify(String(customproperties[customproperty])); });
+													propnames.push(customproperty.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 												}
+											}
+											if (propnames.length)
+											{
+												propnames.sort(function(x, y) { return y.length - x.length; });
+												// the value is inserted as a properly escaped string literal: a value coming from the database
+												// (an item name for instance) must never be able to close the literal and run code
+												expression = expression.replace(new RegExp(propnames.join('|'), 'g'), function(match) {
+													return JSON.stringify(String(customproperties[match]));
+												});
 											}
 											link += eval(expression); // add the result to the element's link
 											// only web links and relative links are accepted (no "javascript:" nor "data:" URL)

@@ -29,7 +29,6 @@ global $DB;
 PluginArchimapAjaxguard::checkRead();
 
 $allowed_columns = ['id', 'type', 'key', 'value', 'date_mod'];
-$can_config      = Session::haveRight('plugin_archimap_configuration', UPDATE);
 $tables          = PluginArchimapAjaxguard::jsonBody();
 $datas           = [];
 foreach ($tables as $key => $tablecolumn) {
@@ -47,10 +46,8 @@ foreach ($tables as $key => $tablecolumn) {
    if (isset($tablecolumn['key'])) {
       $where['key'] = strtok((string) $tablecolumn['key'], " (\t");
    }
-   if (!$can_config) {
-      // the application token is only visible to those who can configure the plugin
-      $where[] = ['NOT' => ['type' => 'APP_TOKEN']];
-   }
+   // the (unused) application token is never returned
+   $where[] = ['NOT' => ['type' => 'APP_TOKEN']];
    $criteria = ['SELECT' => $columns, 'FROM' => 'glpi_plugin_archimap_configs', 'ORDER' => [$columns[0]]];
    if ($where) {
       $criteria['WHERE'] = $where;
