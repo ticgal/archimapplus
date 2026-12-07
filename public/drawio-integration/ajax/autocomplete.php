@@ -28,17 +28,17 @@ $DB = new DB;
 //header("Content-Type: text/html; charset=UTF-8");
 if (isset($_GET['test'])) { // return query string as result
 	$test = TRUE;
-	$test = utf8_decode($_GET['test']) == "" || filter_var(utf8_decode($_GET['test']),FILTER_VALIDATE_BOOLEAN);
+	$test = $_GET['test'] == "" || filter_var($_GET['test'],FILTER_VALIDATE_BOOLEAN);
 } else {
 	$test = FALSE;
 }
 if (isset($_GET['table'])) {
-	$table = $DB->escape(utf8_decode($_GET['table']));
+	$table = $DB->escape($_GET['table']);
 } else {
     die("No 'table' parameter");
 }
 if (isset($_GET['columns'])) {
-	$columns = $DB->escape(utf8_decode($_GET['columns']));
+	$columns = $DB->escape($_GET['columns']);
 	$columns = str_replace(' ', '', $columns); // suppress whitespaces
 	$columns_arr = explode(',', $columns);
 } else {
@@ -48,15 +48,15 @@ if (isset($_GET['jointtables']) && $_GET['jointtables'] != '') {
 	$firstword = strtok($_GET['jointtables'], ' ');
 	$jointreservedword = array("LEFT", "INNER", "RIGHT", "JOIN", "NATURAL", "STRAIGHT_JOIN");
 	if ( in_array(strtoupper($firstword), $jointreservedword) ) {
-		$jointtables = $DB->escape(utf8_decode($_GET['jointtables']));
+		$jointtables = $DB->escape($_GET['jointtables']);
 	} else {
-		$jointtables = ", ".$DB->escape(utf8_decode($_GET['jointtables']));
+		$jointtables = ", ".$DB->escape($_GET['jointtables']);
 	}
 } else {
     $jointtables = "";
 }
 if (isset($_GET['jointcolumns']) && $_GET['jointcolumns'] != '') {
-	$jointcolumns = ", ".$DB->escape(utf8_decode($_GET['jointcolumns']));
+	$jointcolumns = ", ".$DB->escape($_GET['jointcolumns']);
 } else {
     $jointcolumns = "";
 }
@@ -66,7 +66,7 @@ if (isset($_GET['jointcriteria'])) {
     $jointcriteria = "";
 }
 if (isset($_GET['term'])) {
-    $term = $DB->escape(utf8_decode($_GET['term']));
+    $term = $DB->escape($_GET['term']);
 } else {
     $term = "";
 }
