@@ -130,7 +130,7 @@ Draw.loadPlugin(function(editorUi)
 					{
 						// If the customproperty "autocompletcssclass" exists, add current value of "autocompletcssclass" to the element's class
 						if (thisCell.customproperties[cssclassname[j]])
-							classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/ /g,"_") : thisCell.customproperties[cssclassname[j]];
+							classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/[^A-Za-z0-9_\-]/g,"_") : thisCell.customproperties[cssclassname[j]];
 						else
 						// Otherwise, add simply the symbol as string
 							classlist += cssclassname[j].replace(/'/g,"");
@@ -356,7 +356,7 @@ Draw.loadPlugin(function(editorUi)
 														{
 															// If the customproperty "autocompletcssclass" exists, add current value of "autocompletcssclass" to the element's class
 															if (cell.customproperties[cssclassname[j]])
-																classlist += (typeof(cell.customproperties[cssclassname[j]]) == 'string') ? cell.customproperties[cssclassname[j]].replace(/ /g,"_") : cell.customproperties[cssclassname[j]];
+																classlist += (typeof(cell.customproperties[cssclassname[j]]) == 'string') ? cell.customproperties[cssclassname[j]].replace(/[^A-Za-z0-9_\-]/g,"_") : cell.customproperties[cssclassname[j]];
 															else
 															// Otherwise, add simply the symbol as string
 																classlist += cssclassname[j].replace(/'/g,"");
@@ -796,7 +796,7 @@ EditorUi.prototype.updateTabContainer = function()
 								{
 									// If the customproperty "autocompletcssclass" exists, add current value of "autocompletcssclass" to the element's class
 									if (thisCell.customproperties[cssclassname[j]])
-										classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/ /g,"_") : thisCell.customproperties[cssclassname[j]];
+										classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/[^A-Za-z0-9_\-]/g,"_") : thisCell.customproperties[cssclassname[j]];
 									else
 									// Otherwise, add simply the symbol as string
 										classlist += cssclassname[j].replace(/'/g,"");
@@ -833,7 +833,7 @@ EditorUi.prototype.updateTabContainer = function()
 											{
 												// If the customproperty "autocompletcssclass" exists, add current value of "autocompletcssclass" to the element's class
 												if (thisCell.customproperties[cssclassname[j]])
-													classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/ /g,"_") : thisCell.customproperties[cssclassname[j]];
+													classlist += (typeof(thisCell.customproperties[cssclassname[j]]) == 'string') ? thisCell.customproperties[cssclassname[j]].replace(/[^A-Za-z0-9_\-]/g,"_") : thisCell.customproperties[cssclassname[j]];
 												else
 												// Otherwise, add simply the symbol as string
 													classlist += cssclassname[j].replace(/'/g,"");
@@ -2461,7 +2461,7 @@ mxCellEditor.prototype.installListeners = function(elt)
 												// If the customproperty "autocompletecssclass" exists, add current value of "autocompletecssclass" to the element's class
 												if (customproperties[cssclassname[i]])
 													classlist += (typeof(customproperties[cssclassname[i]]) == 'string') 
-																	? customproperties[cssclassname[i]].replace(/ /g,"_") : customproperties[cssclassname[i]];
+																	? customproperties[cssclassname[i]].replace(/[^A-Za-z0-9_\-]/g,"_") : customproperties[cssclassname[i]];
 												else
 												// Otherwise, add simply the symbol as string
 													classlist += cssclassname[i].replace(/'/g,"");
@@ -2489,9 +2489,13 @@ mxCellEditor.prototype.installListeners = function(elt)
 												propnames.sort(function(x, y) { return y.length - x.length; });
 												// the value is inserted as a properly escaped string literal: a value coming from the database
 												// (an item name for instance) must never be able to close the literal and run code
-												expression = expression.replace(new RegExp(propnames.join('|'), 'g'), function(match) {
-													return JSON.stringify(String(customproperties[match]));
-												});
+												// property names are replaced only OUTSIDE the string literals of the expression
+												var propregex = new RegExp(propnames.join('|'), 'g');
+												expression = expression.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map(function(part, index) {
+													return (index % 2) ? part : part.replace(propregex, function(match) {
+														return JSON.stringify(String(customproperties[match]));
+													});
+												}).join('');
 											}
 											link += eval(expression); // add the result to the element's link
 											// only web links and relative links are accepted (no "javascript:" nor "data:" URL)

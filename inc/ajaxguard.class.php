@@ -43,7 +43,7 @@ class PluginArchimapAjaxguard {
    const BLOCKED_TABLES = '/^glpi_(users|useremails|authldaps|authldapreplicates|authmails|apiclients|configs|'
       . 'oauth\w*|mailcollectors|snmpcredentials|certificates|queuednotification\w*|notificationtargets|'
       . 'profiles\w*|profilerights|crontasks\w*|plugins|logs|events|savedsearches\w*|dashboards\w*|'
-      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|webhooks\w*|plugin_\w*configs?)$/';
+      . 'sessions|rememberme\w*|personal\w*|sharetokens|usertokens|\w*templates?\w*|webhooks\w*|plugin_\w*configs?)$/';
 
    /** Tables without entities_id that are harmless to read (link tables of dropdown data). */
    const ENTITYLESS_TABLES = ['glpi_items_operatingsystems'];
@@ -52,7 +52,7 @@ class PluginArchimapAjaxguard {
    const MAX_FRAGMENT = 20000;
    const MAX_CELLS    = 500;
 
-   const JOIN_START = ['LEFT', 'RIGHT', 'INNER', 'JOIN'];
+   const JOIN_START = ['LEFT', 'INNER', 'JOIN'];
 
    /** SQL words that can never be a column or table name in a shape definition. */
    const RESERVED_WORDS = ['SELECT', 'FROM', 'UNION', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER',
@@ -185,16 +185,25 @@ class PluginArchimapAjaxguard {
    static function isReadable($table) {
       global $DB;
       $itemtype = getItemTypeForTable($table);
-      $item     = is_string($itemtype) && class_exists($itemtype) ? getItemForItemtype($itemtype) : false;
+      $class    = is_string($itemtype) && class_exists($itemtype) ? new \ReflectionClass($itemtype) : null;
+      if ($class !== null && $class->isAbstract()) {
+         return false; // custom assets and other abstract types: no way to know the right to check
+      }
+      $item     = $class !== null ? getItemForItemtype($itemtype) : false;
       $dropdown = $item instanceof CommonDropdown;
-      if ($item && !$dropdown && !$itemtype::canView()) {
+      if ($item && !$dropdown) {
+         // full read right on the itemtype (READMY / READFAQ are per-record visibilities that SQL cannot honour)
+         $right = $itemtype::$rightname ?? '';
+         if ($right !== '' ? !Session::haveRight($right, READ) : !$itemtype::canView()) {
+            return false;
+         }
+      }
+      if ($item && $table === 'glpi_entities' && !$itemtype::canView()) {
          return false;
       }
-      if ($DB->fieldExists($table, 'entities_id') || $dropdown || in_array($table, self::ENTITYLESS_TABLES, true)) {
-         return true;
-      }
-      return false;
+      return $DB->fieldExists($table, 'entities_id') || $dropdown || in_array($table, self::ENTITYLESS_TABLES, true);
    }
+
 
    /** SQL restriction on the entities of the user for a table that has an entities_id column. */
    static function entityRestriction($table, $alias = '') {
@@ -202,7 +211,7 @@ class PluginArchimapAjaxguard {
       if (!$DB->fieldExists($table, 'entities_id')) {
          return '';
       }
-      return PluginArchimapGraph::getEntitiesRestrictSQL('AND', $alias !== '' ? $alias : $table, '', true);
+      return PluginArchimapGraph::getEntitiesRestrictSQL('AND', $alias !== '' ? $alias : $table, '', $DB->fieldExists($table, 'is_recursive'));
    }
 
    // ------------------------------------------------------------ tokenizer
@@ -457,7 +466,7 @@ class PluginArchimapAjaxguard {
 
       while ($i < $count) {
          $type = '';
-         $kw   = self::keyword($tokens[$i], ['LEFT', 'RIGHT', 'INNER']);
+         $kw   = self::keyword($tokens[$i], ['LEFT', 'INNER']);
          if ($kw !== null) {
             $type = $kw . ' ';
             $i++;
