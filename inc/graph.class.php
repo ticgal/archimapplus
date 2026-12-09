@@ -93,6 +93,19 @@ class PluginArchimapGraph extends CommonDBTM {
       return $url;
    }
 
+   /**
+    * Links to a diagram always open its form tab: GLPI remembers the last tab used, and the drawing
+    * tab starts the full screen editor, which hides the tabs (users coming back with the browser
+    * arrow would land on a page that looks broken).
+    */
+   static function getFormURLWithID($id = 0, $full = true) {
+      // "forcetab" cannot be used: core derives the itemtype from the URL (pluginarchimapplusgraph, with the
+      // plugin key), which is not the class name this plugin uses (PluginArchimapGraph)
+      return parent::getFormURLWithID($id, $full)
+         . '&itemtype=' . urlencode(self::getType())
+         . '&glpi_tab=' . urlencode(self::getType() . '$main');
+   }
+
    static function getSearchURL($full = true) {
       global $CFG_GLPI;
 

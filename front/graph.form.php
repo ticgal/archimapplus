@@ -42,7 +42,7 @@ if (isset($_POST["add"])) {
       }
    }
    if ($_SESSION['glpibackcreated']) {
-      Html::redirect($graph->getFormURL()."?id=".$newID);
+      Html::redirect($graph->getFormURLWithID($newID));
    }
    Html::back();
 

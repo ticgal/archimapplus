@@ -31,3 +31,4 @@
 - A link shape expression can no longer be used to run code through an item name.
 - Diagram items can only be linked when the user can see them, and the unused application token is removed from the database.
 - The style copy helpers are no longer reachable as endpoints.
+- Opening a diagram from a list or a link now shows its form tab instead of the full screen editor, even if the drawing tab was the last one used.
