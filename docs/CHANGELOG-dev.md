@@ -13,6 +13,8 @@
 - Added `phpstan.neon` (level 5) and `autoloader-suffix: Archimapplus` in `composer.json` (G12-15).
 - `inc/` → `src/` migration deliberately not done: the PSR-4 namespace would make the core derive `glpi_plugin_archimapplus_*` tables instead of the existing `glpi_plugin_archimap_*`.
 - **Associate-a-graph form layout:** the form in `PluginArchimapGraph_Item::showForItem()` no longer uses `table.tab_cadre_fixe` (GLPI caps `.select2-selection` at 270px inside it, which clipped the right border and detached the info button); it is now a flex container with fixed widths (260px type / 340px diagram).
+- **Rights on install/update (`hook.php`, `PluginArchimapProfile::createFirstAccess()`):** `createFirstAccess()` now also grants `plugin_archimap_configuration` (all rights) and is only called on a fresh install (no `glpi_plugin_archimap_graphs`/`glpi_plugin_archiapp_graphs` table); it used to overwrite the installing profile's rights on every install/update.
+- **Config list/form (`PluginArchimapConfig`):** default display preferences (Type, Key) created on fresh install; removed search option 16 (`date_mod` column does not exist and broke the list); type dropdown (`getConfigTypes()`), help text, large value textarea, load-from-file for LIBXML/STYLE, and server-side validation in `prepareInputForAdd/Update()` (`checkEntry()`: type, key rules, `<mxlibrary>` JSON, well-formed STYLE XML without DOCTYPE, duplicates). STYLE/STYLEFILE behaviour unchanged; no `STYLEFILE/DESTINATION` row is seeded, as before.
 
 ### Bugs
 

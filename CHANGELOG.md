@@ -8,10 +8,13 @@
 ### Features
 
 - Compatible with GLPI 12.0.x (GLPI 11 and earlier are no longer supported by this version).
+- Diagrams configuration: the type is now a list with help texts, the value is a large text area, and a library or style sheet can be loaded from an XML file. Entries are validated when saved.
 
 ### Bugs
 
 - The diagram editor no longer shows "[object Object]" next to the Save button.
+- On a new installation the installing profile (Super-Admin) gets the configuration right; on updates the rights of every profile are kept as they were.
+- The diagrams configuration list shows the Type (link) and Key columns by default, and no longer fails when the removed "Last update" column was displayed.
 - The "Associate a graph" form of the Diagrams tab on assets no longer clips the dropdown border and keeps the info button next to the dropdown.
 - Searching with accented characters in the editor autocomplete now returns results.
 - The autocomplete no longer fails with an error when the source plugin is not installed.

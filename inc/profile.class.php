@@ -58,8 +58,9 @@ class PluginArchimapProfile extends Profile {
    static function createFirstAccess($ID) {
       //85
       self::addDefaultProfileInfos($ID,
-                                   ['plugin_archimap'             => 127,
-                                         'plugin_archimap_open_ticket' => 1], true);
+                                   ['plugin_archimap'               => 127,
+                                         'plugin_archimap_configuration' => READ | CREATE | UPDATE | DELETE | PURGE,
+                                         'plugin_archimap_open_ticket'   => 1], true);
    }
 
     /**

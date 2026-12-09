@@ -30,6 +30,9 @@ function plugin_archimapplus_install() {
    include_once (Plugin::getPhpDir("archimapplus")."/inc/profile.class.php");
 
    $update=false;
+   // Fresh install = no previous data of this plugin (or of its legacy name)
+   $fresh_install = !$DB->TableExists("glpi_plugin_archimap_graphs")
+                 && !$DB->TableExists("glpi_plugin_archiapp_graphs");
    if ($DB->TableExists("glpi_plugin_archiapp_graphs")) {
       
       $DB->runFile(Plugin::getPhpDir("archimapplus")."/sql/update-1.0.0.sql");
@@ -102,7 +105,18 @@ function plugin_archimapplus_install() {
    }
 
    PluginArchimapProfile::initProfile();
-   PluginArchimapProfile::createFirstAccess($_SESSION['glpiactiveprofile']['id']);
+   // Fresh install: only the installing profile (Super-Admin) gets rights, and it manages the rest.
+   // Update: the rights of every profile are kept as they were.
+   if ($fresh_install) {
+      PluginArchimapProfile::createFirstAccess($_SESSION['glpiactiveprofile']['id']);
+      // Default columns of the configuration list: Type (link to the form) and Key
+      foreach ([1 => 1, 2 => 2] as $num => $rank) {
+         $DB->insert('glpi_displaypreferences', ['itemtype' => 'PluginArchimapConfig',
+                                                 'num'      => $num,
+                                                 'rank'     => $rank,
+                                                 'users_id' => 0]);
+      }
+   }
    $migration = new Migration("2.0.0");
    $migration->dropTable('glpi_plugin_archimap_profiles');
    

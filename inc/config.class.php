@@ -94,15 +94,6 @@ class PluginArchimapConfig extends CommonDBTM {
       ];
 
       $tab[] = [
-         'id'            => '16',
-         'table'         => $this->getTable(),
-         'field'         => 'date_mod',
-         'massiveaction' => false,
-         'name'          => __('Last update'),
-         'datatype'      => 'datetime'
-      ];
-
-      $tab[] = [
          'id'            => '72',
          'table'         => $this->getTable(),
          'field'         => 'id',
@@ -111,6 +102,122 @@ class PluginArchimapConfig extends CommonDBTM {
       ];
 
       return $tab;
+   }
+
+
+   /**
+    * Types of entries of the table, with the texts shown in the form.
+    *
+    * @return array
+    */
+   static function getConfigTypes() {
+      return [
+         'LIBS' => [
+            'label' => __('Standard shape libraries', 'archimapplus'),
+            'help'  => __('Standard drawio libraries offered in the editor side panel, separated by ";" (example: archimate3;bpmn;uml).', 'archimapplus'),
+            'key'   => __('The key must be empty.', 'archimapplus'),
+            'file'  => false,
+         ],
+         'LIBXML' => [
+            'label' => __('Custom shape library', 'archimapplus'),
+            'help'  => __('Custom library exported from drawio (an <mxlibrary> XML).', 'archimapplus'),
+            'key'   => __('The key is the name of the library shown to users.', 'archimapplus'),
+            'file'  => true,
+         ],
+         'STYLE' => [
+            'label' => __('Style sheet', 'archimapplus'),
+            'help'  => __('Styles reusable in the editor (XML fragment with <add as="..."> entries).', 'archimapplus'),
+            'key'   => __('The key is the name of the style sheet.', 'archimapplus'),
+            'file'  => true,
+         ],
+         'STYLEFILE' => [
+            'label' => __('Style file', 'archimapplus'),
+            'help'  => __('File of public/drawio-integration/styles used to export the styles (name ending in .xml).', 'archimapplus'),
+            'key'   => __('The key must be SOURCE or DESTINATION.', 'archimapplus'),
+            'file'  => false,
+         ],
+      ];
+   }
+
+   /**
+    * Checks an entry before saving it.
+    *
+    * @return string|true the error message, or true when the entry is valid
+    */
+   static function checkEntry($type, $key, $value, $ignore_id = 0) {
+      global $DB;
+
+      if (!isset(self::getConfigTypes()[$type])) {
+         return __('Unknown type. Valid types: LIBS, LIBXML, STYLE, STYLEFILE.', 'archimapplus');
+      }
+      if (!PluginArchimapAjaxguard::isValidConfig($type, $key, $value)) {
+         return __('Invalid key or value for this type.', 'archimapplus');
+      }
+      switch ($type) {
+         case 'LIBS':
+            if ($key !== '') {
+               return __('The key of a LIBS entry must be empty.', 'archimapplus');
+            }
+            if (!preg_match('/^[A-Za-z0-9_]+(;[A-Za-z0-9_]+)*$/', trim($value))) {
+               return __('LIBS: use library names made of letters, digits or "_" separated by ";".', 'archimapplus');
+            }
+            break;
+         case 'LIBXML':
+            if ($key === '') {
+               return __('LIBXML: the key (name of the library) is required.', 'archimapplus');
+            }
+            $v = trim($value);
+            if (!preg_match('#^<mxlibrary>(.*)</mxlibrary>$#s', $v, $m)
+                || !is_array(json_decode($m[1], true))) {
+               return __('LIBXML: the value must be a valid <mxlibrary>[...]</mxlibrary> library.', 'archimapplus');
+            }
+            break;
+         case 'STYLE':
+            if ($key === '') {
+               return __('STYLE: the key (name of the style sheet) is required.', 'archimapplus');
+            }
+            if (!self::isWellFormedXml('<mxStylesheet>' . str_replace(['<mxStylesheet>', '</mxStylesheet>'], '', $value) . '</mxStylesheet>')) {
+               return __('STYLE: the value is not a well-formed XML.', 'archimapplus');
+            }
+            break;
+      }
+      if (countElementsInTable(self::getTable(), ['type' => $type, 'key' => $key, 'NOT' => ['id' => (int) $ignore_id]])) {
+         return __('An entry with this type and key already exists.', 'archimapplus');
+      }
+      return true;
+   }
+
+   private static function isWellFormedXml($xml) {
+      if (stripos($xml, '<!DOCTYPE') !== false || stripos($xml, '<!ENTITY') !== false) {
+         return false;
+      }
+      $previous = libxml_use_internal_errors(true);
+      $dom      = new \DOMDocument();
+      $ok       = $dom->loadXML($xml, LIBXML_NONET);
+      libxml_clear_errors();
+      libxml_use_internal_errors($previous);
+      return $ok;
+   }
+
+   function prepareInputForAdd($input) {
+      $check = self::checkEntry((string) ($input['type'] ?? ''), (string) ($input['key'] ?? ''), (string) ($input['value'] ?? ''));
+      if ($check !== true) {
+         Session::addMessageAfterRedirect(htmlescape($check), false, ERROR);
+         return false;
+      }
+      return $input;
+   }
+
+   function prepareInputForUpdate($input) {
+      $type  = (string) ($input['type'] ?? $this->fields['type']);
+      $key   = (string) ($input['key'] ?? $this->fields['key']);
+      $value = (string) ($input['value'] ?? $this->fields['value']);
+      $check = self::checkEntry($type, $key, $value, $this->fields['id']);
+      if ($check !== true) {
+         Session::addMessageAfterRedirect(htmlescape($check), false, ERROR);
+         return false;
+      }
+      return $input;
    }
 
    //define header form
@@ -140,28 +247,76 @@ class PluginArchimapConfig extends CommonDBTM {
       $this->initForm($ID, $options);
       $this->showFormHeader($options);
 
+      $types = self::getConfigTypes();
+      $type  = $this->fields['type'] ?? '';
+      if (!isset($types[$type])) {
+         $type = $ID > 0 ? $type : 'LIBXML';
+      }
+      $rand = mt_rand();
+
       echo "<tr class='tab_bg_1'>";
-      //type
       echo "<td>".__('Type')."</td>";
       echo "<td>";
-//      Dropdown::show('PluginArchimapConfigtype', ['value' => $this->fields['plugin_archimap_configtypes_id']]);
-      echo Html::input('type',['value' => $this->fields['type'], 'id' => "type" , 'size' => 50]);
+      $options_types = [];
+      foreach ($types as $code => $def) {
+         $options_types[$code] = $code . ' - ' . $def['label'];
+      }
+      if ($type !== '' && !isset($options_types[$type])) {
+         $options_types[$type] = $type;
+      }
+      Dropdown::showFromArray('type', $options_types, ['value' => $type, 'rand' => $rand, 'width' => '100%']);
       echo "</td>";
-      //key
-      echo "<td>".__('Key')."</td>";
+      echo "<td><label for='key$rand'>".__('Key')."</label></td>";
       echo "<td>";
-      echo Html::input('key',['value' => $this->fields['key'], 'id' => "key" , 'size' => 50]);
+      echo Html::input('key', ['value' => $this->fields['key'] ?? '', 'id' => "key$rand", 'class' => 'form-control']);
       echo "</td>";
-	  echo "</tr>";
-	  
+      echo "</tr>";
+
+      // contextual help, refreshed when the type changes
       echo "<tr class='tab_bg_1'>";
-      //short description of diagrams
-      echo "<td>".__('Value', 'archimapplus')."</td>";
+      echo "<td></td>";
+      echo "<td colspan='3'><div id='archimap_help$rand' class='text-muted'></div></td>";
+      echo "</tr>";
+
+      echo "<tr class='tab_bg_1'>";
+      echo "<td><label for='value$rand'>".__('Value', 'archimapplus')."</label></td>";
       echo "<td colspan='3'>";
-      echo "<textarea cols='100' rows='1' name='value'>".htmlescape($this->fields["value"])."</textarea>";
+      echo "<div id='archimap_file$rand' class='mb-2'>";
+      echo "<label for='archimap_filein$rand' class='form-label'>".__('Load the value from a file', 'archimapplus')."</label> ";
+      echo "<input type='file' id='archimap_filein$rand' class='form-control form-control-sm' accept='.xml,.txt,.mxlibrary,text/xml,text/plain'>";
+      echo "</div>";
+      echo "<textarea id='value$rand' name='value' rows='16' class='form-control' style='width:100%; font-family:monospace; white-space:pre; overflow:auto' spellcheck='false'>"
+         . htmlescape($this->fields['value'] ?? '') . "</textarea>";
       echo "</td>";
-	  echo "</tr>";
-	  
+      echo "</tr>";
+
+      $help = [];
+      foreach ($types as $code => $def) {
+         $help[$code] = ['help' => $def['help'], 'key' => $def['key'], 'file' => $def['file']];
+      }
+      $js = "$(function() {
+         var help = " . json_encode($help, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ";
+         var sel = $('#value$rand').closest('form').find('select[name=type]');
+         var refresh = function() {
+            var d = help[sel.val()] || {help: '', key: '', file: false};
+            $('#archimap_help$rand').text(d.help + (d.key ? ' ' + d.key : ''));
+            $('#archimap_file$rand').toggle(!!d.file);
+         };
+         sel.on('change', refresh);
+         refresh();
+         $('#archimap_filein$rand').on('change', function() {
+            var f = this.files && this.files[0];
+            if (!f) { return; }
+            var reader = new FileReader();
+            reader.onload = function(e) {
+               $('#value$rand').val(e.target.result);
+               var key = $('#key$rand');
+               if (key.val() === '') { key.val(f.name.replace(/\\.[^.]*$/, '')); }
+            };
+            reader.readAsText(f);
+         });
+      });";
+      echo Html::scriptBlock($js);
 
       $this->showFormButtons($options);
 
