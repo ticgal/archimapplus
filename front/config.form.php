@@ -26,7 +26,10 @@
  */
 
 $config = new PluginArchimapConfig();
-PluginArchimapConfig::checkReAuthenticationOrRedirect();
+// Ask for the password only to users who hold the right (the others get the permission error directly)
+if (PluginArchimapConfig::canView()) {
+   PluginArchimapConfig::checkReAuthenticationOrRedirect();
+}
 
 if (isset($_POST["add"])) {
 

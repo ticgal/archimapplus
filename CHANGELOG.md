@@ -15,6 +15,7 @@
 - The diagram editor no longer shows "[object Object]" next to the Save button.
 - On a new installation the installing profile (Super-Admin) gets the configuration right; on updates the rights of every profile are kept as they were.
 - The diagrams configuration list shows the Type (link) and Key columns by default, and no longer fails when the removed "Last update" column was displayed.
+- Users without the configuration right now get the permission error directly instead of being asked for their password first.
 - Diagram tabs (Diagram, Drawing pane, Associated items, the Diagrams tab of assets and the Diagrams tab of the profile form) and the diagram form header now show an icon, like the rest of the GLPI tabs.
 - Known issue: the Dataflow shape of the editor looks up the tables of the Dataflows plugin (which requires the archisw and statecheck plugins); without them, typing in such a link shows an autocomplete error pop-up. The other links work normally.
 - The "Associate a graph" form of the Diagrams tab on assets no longer clips the dropdown border and keeps the info button next to the dropdown.
