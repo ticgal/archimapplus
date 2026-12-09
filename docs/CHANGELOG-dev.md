@@ -1,9 +1,9 @@
 # ArchiMap Plus DEV CHANGELOG
 <!-- changelog-format: 2 -->
 
-## [4.0.0-dev] - 2026-12-07
+## [4.0.0.1-dev] - 2026-12-07
 
-*Working version: 4.0.0-beta.1. Branch `feature/glpi12` (from `feature/rename_plugin`). Never shipped.*
+*Working version: 4.0.0.1-beta.1. Branch `feature/glpi12` (from `feature/rename_plugin`). Never shipped.*
 
 ### Features
 

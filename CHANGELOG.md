@@ -3,7 +3,7 @@
 
 ## [Unreleased]
 
-*Working version: 4.0.0-beta.1.*
+*Working version: 4.0.0.1-beta.1.*
 
 ### Features
 
