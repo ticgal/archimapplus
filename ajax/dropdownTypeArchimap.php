@@ -48,14 +48,22 @@ if (isset($_POST["graphtype"]) && is_numeric($_POST["graphtype"])) {
       }
    }
 
+   // entity: nothing, one entity id, or the list of entity ids of a recursive asset
+   $entity = $_POST['entity'] ?? null;
+   if (is_array($entity)) {
+      $entity = array_values(array_map('intval', array_filter($entity, 'is_numeric')));
+   }
+   $entity_valid = isset($_POST['entity'])
+      && (empty($entity) || is_numeric($entity) || is_array($entity));
+
     if (isset($_POST['myname']) && preg_match('/^[a-zA-Z0-9_]+$/',$_POST['myname'])
-   && isset($_POST['entity']) && (empty($_POST['entity']) || is_numeric($_POST['entity']))
+   && $entity_valid
    && isset($_POST['rand']) && is_numeric($_POST['rand']))
       Dropdown::show('PluginArchimapGraph',
                   ['name'      => $_POST['myname'],
 					'used'      => $used,
 					'width'     => '50%',
-					'entity'    => $_POST['entity'],
+					'entity'    => $entity,
 					'rand'      => $_POST['rand'],
 					'condition' => ["glpi_plugin_archimap_graphs.plugin_archimap_graphtypes_id"=>$_POST["graphtype"]]]);
 
