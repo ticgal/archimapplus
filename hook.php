@@ -263,7 +263,7 @@ function plugin_archimapplus_AssignToTicketDisplay($data) {
       echo htmlescape(Dropdown::getDropdownName("glpi_entities", $iteminv->fields['entities_id']));
       echo "</td>";
 
-      $linkGraph     = Toolbox::getItemTypeFormURL('PluginArchimapGraph');
+      $linkGraph     = PluginArchimapGraph::getFormURL();
       $namelinkGraph = "<a href=\"".$linkGraph."?id=".
               (int) $paGraph->fields['id']."\">".htmlescape($paGraph->getName())."</a>";
       $link     = Toolbox::getItemTypeFormURL($data['data']['itemtype']);

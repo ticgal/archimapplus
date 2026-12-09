@@ -31,6 +31,17 @@ if (!defined('GLPI_ROOT')) {
 // Class for a Dropdown
 class PluginArchimapGraphtype extends CommonDropdown {
 
+   // The plugin key is "archimapplus" but core derives the plugin folder from the class name ("archimap")
+   static function getFormURL($full = true) {
+      global $CFG_GLPI;
+      return ($full ? $CFG_GLPI['root_doc'] : '') . '/plugins/archimapplus/front/graphtype.form.php';
+   }
+
+   static function getSearchURL($full = true) {
+      global $CFG_GLPI;
+      return ($full ? $CFG_GLPI['root_doc'] : '') . '/plugins/archimapplus/front/graphtype.php';
+   }
+
    public static string $rightname = "plugin_archimap";
    public bool $can_be_translated  = true;
    

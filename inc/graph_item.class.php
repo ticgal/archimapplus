@@ -218,7 +218,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
       if ($canedit) {
          echo "<div class='firstbloc'>";
          echo "<form method='post' name='archimap_form$rand' id='archimap_form$rand'
-         action='".Toolbox::getItemTypeFormURL("PluginArchimapGraph")."'>";
+         action='".PluginArchimapGraph::getFormURL()."'>";
 
          echo "<table class='tab_cadre_fixe'>";
          echo "<tr class='tab_bg_2'><th colspan='".($canedit?(5+$colsup):(4+$colsup))."'>".
@@ -439,7 +439,7 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
          if (Session::haveRight('plugin_archimap', READ)
              && ($nb > count($used))) {
             echo "<form name='graph_form$rand' id='graph_form$rand' method='post'
-                   action='".Toolbox::getItemTypeFormURL('PluginArchimapGraph')."'>";
+                   action='".PluginArchimapGraph::getFormURL()."'>";
             echo "<table class='tab_cadre_fixe'>";
             echo "<tr class='tab_bg_1'>";
             echo "<td colspan='4' class='center'>";

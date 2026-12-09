@@ -32,3 +32,4 @@
 - Diagram items can only be linked when the user can see them, and the unused application token is removed from the database.
 - The style copy helpers are no longer reachable as endpoints.
 - Opening a diagram from a list or a link now shows its form tab instead of the full screen editor, even if the drawing tab was the last one used.
+- Adding items to a diagram, associating a diagram from an item, and the type, status and configuration type dropdowns no longer point to a page that does not exist after the plugin rename.
