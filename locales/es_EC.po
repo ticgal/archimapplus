@@ -1,25 +1,24 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# Copyright (C) 2026 THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
 # Translators:
 # Soporte Infraestructura Standby, 2023
-# 
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2023-09-28 22:55+0200\n"
-"PO-Revision-Date: 2023-08-24 15:42+0000\n"
+"PO-Revision-Date: 2026-12-09 11:47+0000\n"
 "Last-Translator: Soporte Infraestructura Standby, 2023\n"
-"Language-Team: Spanish (Ecuador) (https://app.transifex.com/ericferon/teams/174797/es_EC/)\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
 "Language: es_EC\n"
+"Language-Team: Spanish (Ecuador) (https://app.transifex.com/ericferon/teams/174797/es_EC/)\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
 
 #. TRANS : %1$s is the itemtype name,
 #. %2$s is the name of the item (used for headings of a list)
@@ -65,8 +64,8 @@ msgstr "Borrar permanentemente"
 msgid "Description"
 msgstr "Descripción"
 
-#: setup.php:77 inc/graph.class.php:47 inc/menu.class.php:31
-#: inc/profile.class.php:141
+#: inc/graph.class.php:47 inc/menu.class.php:31 inc/profile.class.php:141
+#: setup.php:77
 msgid "Diagram"
 msgid_plural "Diagrams"
 msgstr[0] "Diagrama"
@@ -85,8 +84,8 @@ msgstr[1] "Panel de dibujo"
 msgstr[2] "Paneles de dibujo"
 
 #: inc/graph.class.php:162 inc/graph.class.php:167 inc/graph.class.php:270
-#: inc/graph.class.php:278 inc/graph.class.php:516
-#: inc/graph_item.class.php:274 inc/graph_item.class.php:493
+#: inc/graph.class.php:278 inc/graph.class.php:516 inc/graph_item.class.php:274
+#: inc/graph_item.class.php:493
 msgid "Entity"
 msgstr "Entidad"
 
@@ -95,17 +94,15 @@ msgid "General"
 msgstr "General"
 
 #. technical maintainer
-#: inc/graph.class.php:122 inc/graph.class.php:228
-#: inc/graph_item.class.php:495 inc/graph.class.php:127
-#: inc/graph.class.php:221 inc/graph.class.php:349
+#: inc/graph.class.php:122 inc/graph.class.php:127 inc/graph.class.php:221
+#: inc/graph.class.php:228 inc/graph.class.php:349 inc/graph_item.class.php:495
 #: inc/graph_item.class.php:498
 msgid "Graph Maintainer"
 msgstr "Mantenedor de gráficos"
 
 #. data owner
-#: inc/graph.class.php:129 inc/graph.class.php:224
-#: inc/graph_item.class.php:494 inc/graph.class.php:134
-#: inc/graph.class.php:231 inc/graph.class.php:341
+#: inc/graph.class.php:129 inc/graph.class.php:134 inc/graph.class.php:224
+#: inc/graph.class.php:231 inc/graph.class.php:341 inc/graph_item.class.php:494
 #: inc/graph_item.class.php:497
 msgid "Graph Owner"
 msgstr "Propietario del gráfico"
@@ -145,8 +142,8 @@ msgstr "Cargar Diagrama"
 
 #. name of diagrams
 #: hook.php:339 inc/graph.class.php:97 inc/graph.class.php:187
-#: inc/graph.class.php:320 inc/graph.class.php:514
-#: inc/graph_item.class.php:272 inc/graph_item.class.php:491
+#: inc/graph.class.php:320 inc/graph.class.php:514 inc/graph_item.class.php:272
+#: inc/graph_item.class.php:491
 msgid "Name"
 msgstr "Nombre"
 
@@ -192,20 +189,107 @@ msgstr "Actualizar"
 msgid "Value"
 msgstr "Valor"
 
-#: inc/graph.class.php:219
-#: inc/graph_item.class.php:88
+#: inc/graph.class.php:219 inc/graph_item.class.php:88
 msgid "Associated item"
-msgstr ""
+msgstr "Elemento asociado"
 
 #: inc/configmenu.class.php:31
 msgid "Diagram Configuration"
-msgstr ""
+msgstr "Configuración de diagramas"
 
 #: hook.php:374
 msgid "Graph"
-msgstr ""
+msgstr "Gráfico"
 
-#: inc/graph_item.class.php:48
-#: inc/graph_item.class.php:50
+#: inc/graph_item.class.php:48 inc/graph_item.class.php:50
 msgid "Graph item"
-msgstr ""
+msgstr "Elemento de gráfico"
+
+#: inc/config.class.php
+msgid "An entry with this type and key already exists."
+msgstr "Ya existe una entrada con este tipo y esta clave."
+
+#: inc/config.class.php
+msgid "Custom library exported from drawio (an <mxlibrary> XML)."
+msgstr "Biblioteca personalizada exportada desde drawio (un XML <mxlibrary>)."
+
+#: inc/config.class.php
+msgid "Custom shape library"
+msgstr "Biblioteca de formas personalizada"
+
+#: inc/config.class.php
+msgid "File of public/drawio-integration/styles used to export the styles (name ending in .xml)."
+msgstr "Archivo de public/drawio-integration/styles usado para exportar los estilos (nombre terminado en .xml)."
+
+#: inc/config.class.php
+msgid "Invalid key or value for this type."
+msgstr "Clave o valor no válidos para este tipo."
+
+#: inc/config.class.php
+msgid "LIBS: use library names made of letters, digits or \"_\" separated by \";\"."
+msgstr "LIBS: use nombres de biblioteca formados por letras, dígitos o \"_\" separados por \";\"."
+
+#: inc/config.class.php
+msgid "LIBXML: the key (name of the library) is required."
+msgstr "LIBXML: la clave (nombre de la biblioteca) es obligatoria."
+
+#: inc/config.class.php
+msgid "LIBXML: the value must be a valid <mxlibrary>[...]</mxlibrary> library."
+msgstr "LIBXML: el valor debe ser una biblioteca <mxlibrary>[...]</mxlibrary> válida."
+
+#: inc/config.class.php
+msgid "Load the value from a file"
+msgstr "Cargar el valor desde un archivo"
+
+#: inc/config.class.php
+msgid "STYLE: the key (name of the style sheet) is required."
+msgstr "STYLE: la clave (nombre de la hoja de estilos) es obligatoria."
+
+#: inc/config.class.php
+msgid "STYLE: the value is not a well-formed XML."
+msgstr "STYLE: el valor no es un XML bien formado."
+
+#: inc/config.class.php
+msgid "Standard drawio libraries offered in the editor side panel, separated by \";\" (example: archimate3;bpmn;uml)."
+msgstr "Bibliotecas estándar de drawio que se ofrecen en el panel lateral del editor, separadas por \";\" (ejemplo: archimate3;bpmn;uml)."
+
+#: inc/config.class.php
+msgid "Standard shape libraries"
+msgstr "Bibliotecas de formas estándar"
+
+#: inc/config.class.php
+msgid "Style file"
+msgstr "Archivo de estilos"
+
+#: inc/config.class.php
+msgid "Style sheet"
+msgstr "Hoja de estilos"
+
+#: inc/config.class.php
+msgid "Styles reusable in the editor (XML fragment with <add as=\"...\"> entries)."
+msgstr "Estilos reutilizables en el editor (fragmento XML con entradas <add as=\"...\">)."
+
+#: inc/config.class.php
+msgid "The key is the name of the library shown to users."
+msgstr "La clave es el nombre de la biblioteca que ven los usuarios."
+
+#: inc/config.class.php
+msgid "The key is the name of the style sheet."
+msgstr "La clave es el nombre de la hoja de estilos."
+
+#: inc/config.class.php
+msgid "The key must be SOURCE or DESTINATION."
+msgstr "La clave debe ser SOURCE o DESTINATION."
+
+#: inc/config.class.php
+msgid "The key must be empty."
+msgstr "La clave debe estar vacía."
+
+#: inc/config.class.php
+msgid "The key of a LIBS entry must be empty."
+msgstr "La clave de una entrada LIBS debe estar vacía."
+
+#: inc/config.class.php
+msgid "Unknown type. Valid types: LIBS, LIBXML, STYLE, STYLEFILE."
+msgstr "Tipo desconocido. Tipos válidos: LIBS, LIBXML, STYLE, STYLEFILE."
+

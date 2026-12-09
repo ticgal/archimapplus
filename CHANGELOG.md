@@ -8,6 +8,7 @@
 ### Features
 
 - Compatible with GLPI 12.0.x (GLPI 11 and earlier are no longer supported by this version).
+- Spanish (Spain) translation added; the new texts are translated into Spanish and French, and the empty entries of the Spanish (Ecuador) and French catalogs are filled in.
 - Diagrams configuration: the type is now a list with help texts, the value is a large text area, and a library or style sheet can be loaded from an XML file. Entries are validated when saved.
 
 ### Bugs

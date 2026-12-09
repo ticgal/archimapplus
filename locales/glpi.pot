@@ -201,3 +201,91 @@ msgstr ""
 #: inc/graph_item.class.php:50
 msgid "Graph item"
 msgstr ""
+
+#: inc/config.class.php
+msgid "An entry with this type and key already exists."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Custom library exported from drawio (an <mxlibrary> XML)."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Custom shape library"
+msgstr ""
+
+#: inc/config.class.php
+msgid "File of public/drawio-integration/styles used to export the styles (name ending in .xml)."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Invalid key or value for this type."
+msgstr ""
+
+#: inc/config.class.php
+msgid "LIBS: use library names made of letters, digits or \"_\" separated by \";\"."
+msgstr ""
+
+#: inc/config.class.php
+msgid "LIBXML: the key (name of the library) is required."
+msgstr ""
+
+#: inc/config.class.php
+msgid "LIBXML: the value must be a valid <mxlibrary>[...]</mxlibrary> library."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Load the value from a file"
+msgstr ""
+
+#: inc/config.class.php
+msgid "STYLE: the key (name of the style sheet) is required."
+msgstr ""
+
+#: inc/config.class.php
+msgid "STYLE: the value is not a well-formed XML."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Standard drawio libraries offered in the editor side panel, separated by \";\" (example: archimate3;bpmn;uml)."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Standard shape libraries"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Style file"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Style sheet"
+msgstr ""
+
+#: inc/config.class.php
+msgid "Styles reusable in the editor (XML fragment with <add as=\"...\"> entries)."
+msgstr ""
+
+#: inc/config.class.php
+msgid "The key is the name of the library shown to users."
+msgstr ""
+
+#: inc/config.class.php
+msgid "The key is the name of the style sheet."
+msgstr ""
+
+#: inc/config.class.php
+msgid "The key must be SOURCE or DESTINATION."
+msgstr ""
+
+#: inc/config.class.php
+msgid "The key must be empty."
+msgstr ""
+
+#: inc/config.class.php
+msgid "The key of a LIBS entry must be empty."
+msgstr ""
+
+#: inc/config.class.php
+msgid "Unknown type. Valid types: LIBS, LIBXML, STYLE, STYLEFILE."
+msgstr ""
