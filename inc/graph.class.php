@@ -83,6 +83,10 @@ class PluginArchimapGraph extends CommonDBTM {
       return _n('Diagram', 'Diagrams', $nb, 'archimapplus');
    }
 
+   static function getIcon() {
+      return "ti ti-schema";
+   }
+
    static function getFormURL($full = true) {
       global $CFG_GLPI;
 
@@ -119,10 +123,8 @@ class PluginArchimapGraph extends CommonDBTM {
    function getTabNameForItem(CommonGLPI $item, $withtemplate=0) {
 
       if ($item->getType()=='Supplier') {
-         if ($_SESSION['glpishow_count_on_tabs']) {
-            return self::createTabEntry(self::getTypeName(2), self::countForItem($item));
-         }
-         return self::getTypeName(2);
+         $nb = $_SESSION['glpishow_count_on_tabs'] ? self::countForItem($item) : 0;
+         return self::createTabEntry(self::getTypeName(2), $nb, null, self::getIcon());
       }
       return '';
    }

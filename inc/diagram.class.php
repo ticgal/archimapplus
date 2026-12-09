@@ -44,7 +44,7 @@ class PluginArchimapDiagram extends CommonDBChild {
    function getTabNameForItem(CommonGLPI $item, $withtemplate=0) {
 
       if ($item->getType()=='PluginArchimapGraph') {
-         return self::getTypeName(2);
+         return self::createTabEntry(self::getTypeName(2), 0, null, 'ti ti-pencil');
       }
       return '';
    }

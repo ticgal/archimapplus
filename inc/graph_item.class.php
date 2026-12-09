@@ -84,17 +84,13 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
       if (!$withtemplate) {
          if ($item->getType()=='PluginArchimapGraph'
              && count(PluginArchimapGraph::getTypes(false))) {
-            if ($_SESSION['glpishow_count_on_tabs']) {
-               return self::createTabEntry(_n('Associated item','Associated items',2), self::countForGraph($item));
-            }
-            return _n('Associated item','Associated items',2);
+            $nb = $_SESSION['glpishow_count_on_tabs'] ? self::countForGraph($item) : 0;
+            return self::createTabEntry(_n('Associated item','Associated items',2), $nb, null, 'ti ti-link');
 
          } else if (in_array($item->getType(), PluginArchimapGraph::getTypes(true))
                     && Session::haveRight('plugin_archimap', READ)) {
-            if ($_SESSION['glpishow_count_on_tabs']) {
-               return self::createTabEntry(PluginArchimapGraph::getTypeName(2), self::countForItem($item));
-            }
-            return PluginArchimapGraph::getTypeName(2);
+            $nb = $_SESSION['glpishow_count_on_tabs'] ? self::countForItem($item) : 0;
+            return self::createTabEntry(PluginArchimapGraph::getTypeName(2), $nb, null, PluginArchimapGraph::getIcon());
          }
       }
       return '';

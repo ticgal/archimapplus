@@ -47,7 +47,7 @@ class PluginArchimapMenu extends CommonGLPI {
 	}
 
 	static function getIcon() {
-		return "ti ti-schema";
+		return PluginArchimapGraph::getIcon();
 	}
 
    static function removeRightsFromSession() {
