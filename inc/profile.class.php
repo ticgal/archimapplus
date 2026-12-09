@@ -35,7 +35,7 @@ class PluginArchimapProfile extends Profile {
    function getTabNameForItem(CommonGLPI $item, $withtemplate=0) {
 
       if ($item->getType()=='Profile') {
-            return PluginArchimapGraph::getTypeName(2);
+            return self::createTabEntry(PluginArchimapGraph::getTypeName(2), 0, null, PluginArchimapGraph::getIcon());
       }
       return '';
    }
