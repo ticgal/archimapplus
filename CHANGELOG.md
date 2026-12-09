@@ -12,6 +12,7 @@
 ### Bugs
 
 - The diagram editor no longer shows "[object Object]" next to the Save button.
+- The "Associate a graph" form of the Diagrams tab on assets no longer clips the dropdown border and keeps the info button next to the dropdown.
 - Searching with accented characters in the editor autocomplete now returns results.
 - The autocomplete no longer fails with an error when the source plugin is not installed.
 - Uninstalling the plugin now removes all its tables and rights.

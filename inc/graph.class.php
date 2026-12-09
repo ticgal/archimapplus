@@ -394,9 +394,10 @@ class PluginArchimapGraph extends CommonDBTM {
          $values[$data['id']] = $data['name'];
       }
       $rand = mt_rand();
-      $out  = Dropdown::showFromArray('_graphtype', $values, ['width'   => '30%',
+      $out  = Dropdown::showFromArray('_graphtype', $values, ['width'   => '260px',
                                                                      'rand'    => $rand,
                                                                      'display' => false]);
+      $out = "<div class='d-flex flex-wrap align-items-center justify-content-center gap-2'>" . $out;
       $field_id = Html::cleanId("dropdown__graphtype$rand");
 
       $params   = ['graphtype' => '__VALUE__',
@@ -408,8 +409,9 @@ class PluginArchimapGraph extends CommonDBTM {
       $out .= Ajax::updateItemOnSelectEvent($field_id,"show_".$p['name'].$rand,
                                             $CFG_GLPI['root_doc'] . "/plugins/archimapplus/ajax/dropdownTypeArchimap.php",
                                             $params, false);
-      $out .= "<span id='show_".$p['name']."$rand'>";
+      $out .= "<span id='show_".$p['name']."$rand' style='display:inline-block; width:340px; max-width:100%'>";
       $out .= "</span>\n";
+      $out .= "</div>\n";
 
       $params['graphtype'] = 0;
       $out .= Ajax::updateItem("show_".$p['name'].$rand,

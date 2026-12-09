@@ -440,9 +440,9 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
              && ($nb > count($used))) {
             echo "<form name='graph_form$rand' id='graph_form$rand' method='post'
                    action='".PluginArchimapGraph::getFormURL()."'>";
-            echo "<table class='tab_cadre_fixe'>";
-            echo "<tr class='tab_bg_1'>";
-            echo "<td colspan='4' class='center'>";
+            // No <table class='tab_cadre_fixe'>: the core caps select2 at 270px inside it,
+            // which clipped the dropdown border and detached the info button.
+            echo "<div class='d-flex flex-wrap align-items-center justify-content-center gap-3 p-3 tab_bg_1 border rounded'>";
             echo "<input type='hidden' name='entities_id' value='$entity'>";
             echo "<input type='hidden' name='is_recursive' value='$is_recursive'>";
             echo "<input type='hidden' name='itemtype' value='".$item->getType()."'>";
@@ -450,16 +450,13 @@ class PluginArchimapGraph_Item extends CommonDBRelation {
             if ($item->getType() == 'Ticket') {
                echo "<input type='hidden' name='tickets_id' value='$ID'>";
             }
-            
+
             PluginArchimapGraph::dropdownGraph(array('entity' => $entities ,
                                                      'used'   => $used));
 
-            echo "</td><td class='center' width='20%'>";
             echo "<input type='submit' name='additem' value=\"".
                      _sx('button', 'Associate a graph', 'archimapplus')."\" class='submit'>";
-            echo "</td>";
-            echo "</tr>";
-            echo "</table>";
+            echo "</div>";
             Html::closeForm();
          }
 

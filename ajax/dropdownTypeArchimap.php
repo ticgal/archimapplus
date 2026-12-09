@@ -62,7 +62,7 @@ if (isset($_POST["graphtype"]) && is_numeric($_POST["graphtype"])) {
       Dropdown::show('PluginArchimapGraph',
                   ['name'      => $_POST['myname'],
 					'used'      => $used,
-					'width'     => '50%',
+					'width'     => '100%',
 					'entity'    => $entity,
 					'rand'      => $_POST['rand'],
 					'condition' => ["glpi_plugin_archimap_graphs.plugin_archimap_graphtypes_id"=>$_POST["graphtype"]]]);

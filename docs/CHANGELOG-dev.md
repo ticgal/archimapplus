@@ -12,6 +12,7 @@
 - **Dropdown front files** (graphstate, graphtype, configtype and their forms) now return `GenericListController`/`DropdownFormController` responses with the class set explicitly, because the plugin key `archimapplus` does not match the class prefix `PluginArchimap` used by core auto-routing.
 - Added `phpstan.neon` (level 5) and `autoloader-suffix: Archimapplus` in `composer.json` (G12-15).
 - `inc/` → `src/` migration deliberately not done: the PSR-4 namespace would make the core derive `glpi_plugin_archimapplus_*` tables instead of the existing `glpi_plugin_archimap_*`.
+- **Associate-a-graph form layout:** the form in `PluginArchimapGraph_Item::showForItem()` no longer uses `table.tab_cadre_fixe` (GLPI caps `.select2-selection` at 270px inside it, which clipped the right border and detached the info button); it is now a flex container with fixed widths (260px type / 340px diagram).
 
 ### Bugs
 
